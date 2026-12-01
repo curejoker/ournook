@@ -4,7 +4,7 @@
    - static assets: cache-first, populated on demand.
    Caching ciphertext responses is avoided here; the encrypted local cache (IndexedDB) is
    a separate Phase 3 concern (F-045). */
-const CACHE = 'nook-shell-v8';
+const CACHE = 'nook-shell-v9';
 const SHELL = [
   '/',
   '/static/css/tokens.css',

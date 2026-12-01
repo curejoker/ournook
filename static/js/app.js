@@ -31,6 +31,8 @@ const state = {
   waitingTimer: null,
   searchQuery: "",
   reorderMode: false,
+  onboardingStep: 1, // current step of the tour (F-110)
+  onboardingReplay: false, // true when replayed from More (finishing returns to the app)
 };
 
 /* ---------- offline-aware sending (F-043) ---------- */
@@ -117,6 +119,7 @@ function showView(name) {
     "view-chore-form",
     "view-reference",
     "view-automations",
+    "view-onboarding",
   ];
   for (const id of views) $(id).hidden = id !== "view-" + name;
   if (name !== "waiting" && state.waitingTimer) {
@@ -180,9 +183,97 @@ async function boot() {
     $("auth-tagline").textContent = "You've been invited. Create your account to join.";
     return;
   }
+  if (!magicInvalid && !onboardingSeen()) {
+    showOnboarding(false);
+    return;
+  }
   setAuthMode("login");
   showView("auth");
   if (magicInvalid) showHint("auth-hint", "That sign-in link was invalid or has expired.");
+}
+
+/* ---------- onboarding (F-110) ---------- */
+
+/* First-visit tour, replayable from More. The "seen" flag is a per-device convenience
+   (a boolean, not sensitive data); if storage is unavailable the tour simply shows again. */
+const ONBOARDING_KEY = "nook-onboarded";
+const ONBOARDING_STEPS = 6;
+
+function onboardingSeen() {
+  try {
+    return localStorage.getItem(ONBOARDING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function showOnboarding(replay) {
+  state.onboardingReplay = replay;
+  $("ob-signin").hidden = replay;
+  setOnboardingStep(1);
+  showView("onboarding");
+  window.scrollTo(0, 0);
+}
+
+function setOnboardingStep(step) {
+  state.onboardingStep = step;
+  const view = $("view-onboarding");
+  view.dataset.step = String(step);
+  let title = null;
+  for (const slide of view.querySelectorAll(".ob-slide")) {
+    const on = slide.dataset.step === String(step);
+    slide.hidden = !on;
+    if (on) title = slide.querySelector(".ob-title");
+  }
+  const last = step === ONBOARDING_STEPS;
+  $("ob-back").classList.toggle("ob-invisible", step === 1);
+  $("ob-skip").classList.toggle("ob-invisible", last);
+  $("ob-next").textContent = last ? (state.onboardingReplay ? "Done" : "Get started") : "Next";
+  const bar = $("ob-progress");
+  bar.setAttribute("aria-valuenow", String(step));
+  bar.setAttribute("aria-valuetext", `Step ${step} of ${ONBOARDING_STEPS}`);
+  if (title && !view.hidden) title.focus({ preventScroll: true });
+}
+
+function finishOnboarding(mode) {
+  try {
+    localStorage.setItem(ONBOARDING_KEY, "1");
+  } catch {
+    /* storage unavailable: the tour shows again next visit, which is harmless */
+  }
+  if (state.onboardingReplay) {
+    showView("app");
+    return;
+  }
+  setAuthMode(mode);
+  showView("auth");
+  $("email").focus();
+}
+
+function wireOnboarding() {
+  $("ob-next").addEventListener("click", () => {
+    if (state.onboardingStep < ONBOARDING_STEPS) setOnboardingStep(state.onboardingStep + 1);
+    else finishOnboarding("register");
+  });
+  $("ob-back").addEventListener("click", () => {
+    if (state.onboardingStep > 1) setOnboardingStep(state.onboardingStep - 1);
+  });
+  $("ob-skip").addEventListener("click", () => finishOnboarding("register"));
+  $("ob-signin").addEventListener("click", () => finishOnboarding("login"));
+  $("btn-tour").addEventListener("click", () => showOnboarding(true));
+
+  // Swipe between steps, as on a phone onboarding.
+  let startX = null;
+  const slides = $("view-onboarding").querySelector(".ob-slides");
+  slides.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
+  slides.addEventListener("touchend", (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (Math.abs(dx) < 60) return;
+    if (dx < 0 && state.onboardingStep < ONBOARDING_STEPS) setOnboardingStep(state.onboardingStep + 1);
+    if (dx > 0 && state.onboardingStep > 1) setOnboardingStep(state.onboardingStep - 1);
+  });
 }
 
 function updatePasskeyUnlock() {
@@ -1098,7 +1189,13 @@ function renderItems() {
     for (const category of names) {
       const details = el("details", { class: "cat-group" });
       details.open = true;
-      details.appendChild(el("summary", { text: category }));
+      const count = byCategory.get(category).length;
+      details.appendChild(
+        el("summary", {}, [
+          document.createTextNode(category),
+          el("span", { class: "cat-count", text: `(${count})` }),
+        ])
+      );
       const ul = el("ul", { class: "item-group" });
       for (const item of byCategory.get(category)) ul.appendChild(buildItemRow(item));
       details.appendChild(ul);
@@ -1450,6 +1547,7 @@ async function logout() {
 }
 
 function wireEvents() {
+  wireOnboarding();
   $("form-auth").addEventListener("submit", handleAuthSubmit);
   $("auth-switch").addEventListener("click", () =>
     setAuthMode(state.authMode === "login" ? "register" : "login")

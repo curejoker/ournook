@@ -12,12 +12,126 @@
 </head>
 <body>
   <main id="screen">
+    <!-- Onboarding: first visit, and replayable from More (F-110). Visuals are decorative. -->
+    <section id="view-onboarding" class="view onboarding" data-step="1" hidden>
+      <header class="ob-top">
+        <button class="ob-back ob-invisible" type="button" id="ob-back" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="ob-progress" role="progressbar" id="ob-progress" aria-label="Tour progress"
+             aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Step 1 of 6">
+          <span class="ob-progress-fill"></span>
+        </div>
+        <button class="ob-skip" type="button" id="ob-skip">Skip</button>
+      </header>
+
+      <div class="ob-slides">
+        <article class="ob-slide" data-step="1">
+          <p class="ob-kicker">Welcome to Nook</p>
+          <h1 class="ob-title" tabindex="-1">Keep your home stocked</h1>
+          <p class="ob-sub">One shared list for everything the house runs on, from groceries to toilet paper.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock">
+              <div class="mock-head"><span class="mock-title">Groceries</span><span class="mock-sub">By aisle</span></div>
+              <div class="mock-sec">Produce <span class="cat-count">(3)</span><span class="chev chev-open"></span></div>
+              <div class="mock-row"><span class="mock-box on"></span><span class="mock-done">Garlic</span></div>
+              <div class="mock-row"><span class="mock-box"></span>Yellow onions</div>
+              <div class="mock-row"><span class="mock-box"></span>Baby spinach</div>
+              <div class="mock-sec">Household <span class="cat-count">(1)</span><span class="chev chev-open"></span></div>
+              <div class="mock-row"><span class="mock-box"></span>Paper towels</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="2" hidden>
+          <p class="ob-kicker">Shared lists</p>
+          <h1 class="ob-title" tabindex="-1">Stock up together</h1>
+          <p class="ob-sub">Everyone in the household sees the same list, live. Whoever is at the store ticks things off.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock-bubble"><span class="av av-jade">S</span>Sam got the milk</div>
+            <div class="mock">
+              <div class="mock-head"><span class="mock-title">Groceries</span>
+                <span class="avatars"><span class="av av-persimmon">Y</span><span class="av av-jade">S</span><span class="av av-cobalt">M</span></span></div>
+              <div class="mock-row"><span class="mock-box on"></span><span class="mock-done">Oat milk</span><span class="meta">Sam</span></div>
+              <div class="mock-row"><span class="mock-box"></span>Eggs<span class="meta">Maya is on it</span></div>
+              <div class="mock-row"><span class="mock-box"></span>Coffee beans<span class="meta">Added by you</span></div>
+              <div class="mock-row"><span class="mock-box"></span>Toilet paper<span class="meta">Added by Maya</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="3" hidden>
+          <p class="ob-kicker">Stay organized</p>
+          <h1 class="ob-title" tabindex="-1">Sorted by aisle</h1>
+          <p class="ob-sub">Group items into sections like Produce or Pantry. Search, reorder and re-add past items in a tap.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock-search">Search this list</div>
+            <div class="mock">
+              <div class="mock-sec">Produce <span class="cat-count">(6)</span><span class="chev"></span></div>
+              <div class="mock-sec">Dairy <span class="cat-count">(3)</span><span class="chev"></span></div>
+              <div class="mock-sec">Pantry staples <span class="cat-count">(13)</span><span class="chev"></span></div>
+              <div class="mock-sec">Cleaning <span class="cat-count">(2)</span><span class="chev"></span></div>
+              <div class="mock-sec">Everything else <span class="cat-count">(4)</span><span class="chev"></span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="4" hidden>
+          <p class="ob-kicker">Automations</p>
+          <h1 class="ob-title" tabindex="-1">Never run out of the basics</h1>
+          <p class="ob-sub">Set your weekly staples once. Milk, eggs and bread add themselves to the list on schedule.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock">
+              <div class="mock-head"><span class="cat cat-orchid">⏰</span>
+                <span class="row-main"><span class="mock-title">Weekly staples</span><span class="mock-sub">Every Monday · Groceries</span></span></div>
+              <div class="mock-chips"><span>Milk</span><span>Eggs</span><span>Bread</span><span>Bananas</span><span>Coffee</span></div>
+            </div>
+            <div class="mock-bubble"><span class="av av-orchid">✓</span>5 staples added to Groceries</div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="5" hidden>
+          <p class="ob-kicker">Also in Nook</p>
+          <h1 class="ob-title" tabindex="-1">Split the cost, too</h1>
+          <p class="ob-sub">Log what a shop cost and Nook works out who owes whom. Bills, chores and house notes live here too.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock-hero"><div class="small">Your balance</div><div class="big">+$24.50</div><div class="small">Sam owes you $24.50</div></div>
+            <div class="mock mock-soft">
+              <div class="mock-money"><span class="cat cat-persimmon">🛒</span><span class="row-main"><span>Weekly groceries</span><span class="mock-sub">Paid by you · split 3 ways</span></span><span class="amt">$86.40</span></div>
+              <div class="mock-money"><span class="cat cat-cobalt">🧻</span><span class="row-main"><span>Bulk store run</span><span class="mock-sub">Paid by Sam · split 3 ways</span></span><span class="amt">$42.10</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="6" hidden>
+          <p class="ob-kicker">Private by design</p>
+          <h1 class="ob-title" tabindex="-1">Only your household can read it</h1>
+          <p class="ob-sub">Your lists are encrypted on your devices before they leave them. Not even the server can read them.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock-shield">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/></svg>
+            </div>
+            <div class="mock-lines">
+              <div class="mock-line"><span class="tick">✓</span>Encrypted on your devices</div>
+              <div class="mock-line"><span class="tick">✓</span>Shared only with your household</div>
+              <div class="mock-line"><span class="tick">✓</span>Works offline, syncs when you're back</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <footer class="ob-foot">
+        <button class="btn btn-primary btn-cta" type="button" id="ob-next">Next</button>
+        <button class="link" type="button" id="ob-signin">I already have an account</button>
+      </footer>
+    </section>
+
     <!-- Sign in / create account -->
     <section id="view-auth" class="view" hidden>
       <div class="card auth-card">
         <svg class="auth-logo" width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/><circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/></svg>
         <h1 class="brand">nook</h1>
-        <p class="muted" id="auth-tagline">A private place for your household.</p>
+        <p class="muted" id="auth-tagline">Keep your home stocked, together.</p>
 
         <form id="form-auth" novalidate>
           <label for="email">Email</label>
@@ -117,7 +231,7 @@
           <button class="btn btn-ghost" type="button" id="btn-reorder" aria-pressed="false">Reorder</button>
         </div>
         <div id="items" class="items"></div>
-        <p id="items-empty" class="empty muted" hidden>Nothing here yet. Add your first item below.</p>
+        <p id="items-empty" class="empty muted" hidden>Your list is empty. Add what the house needs below.</p>
         <p id="search-empty" class="empty muted" hidden>Nothing matches your search.</p>
       </div>
 
@@ -177,6 +291,12 @@
               <span class="row-meta">Recurring items and reminders, on schedule or on demand</span></span>
             <span class="chevron">›</span>
           </button>
+          <button class="menu-row" type="button" id="btn-tour">
+            <span class="cat cat-persimmon">✨</span>
+            <span class="row-main"><span class="row-title">Take the tour</span>
+              <span class="row-meta">See everything Nook can do</span></span>
+            <span class="chevron">›</span>
+          </button>
           <button class="menu-row" type="button" id="btn-export">
             <span class="cat cat-amber">📄</span>
             <span class="row-main"><span class="row-title">Export expenses</span>
@@ -189,7 +309,7 @@
           <span>Only your household can read what's in here. Lists, money, chores, and notes
             are encrypted on your devices before they ever reach the server.</span>
         </div>
-        <div class="stack" style="margin-top: var(--space-4)">
+        <div class="stack stack-spaced">
           <button class="btn btn-outline" type="button" id="btn-lock">Lock now</button>
           <button class="btn-danger-text" type="button" id="btn-logout">Sign out</button>
         </div>
@@ -322,7 +442,7 @@
             <option value="1209600">Every 2 weeks</option>
             <option value="2592000">Monthly</option>
           </select>
-          <label class="assignee-option" style="margin-bottom: var(--space-3)">
+          <label class="assignee-option option-spaced">
             <input type="checkbox" id="auto-remind">
             <span>Also email everyone a content-free nudge when it runs</span>
           </label>

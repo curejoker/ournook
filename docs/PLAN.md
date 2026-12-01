@@ -5,7 +5,7 @@ order**. It is designed to be edited continuously as features are added, deferre
 shipped, while keeping a stable structure so diffs stay clean.
 
 - **Plan version:** 1.0
-- **Last updated:** 2026-06-12
+- **Last updated:** 2026-12-01
 - **App version targeted by current phase:** all six phases have shipped (`0.6.0`).
   Remaining work is the planned backlog (F-024, F-025, F-086, F-087, F-094, F-107,
   F-109) and whatever comes next; see [`CHANGELOG.md`](./CHANGELOG.md).
@@ -213,6 +213,8 @@ The working list, grouped by area. Quick index only; expand notable items in Sec
 | F-054 | Dark mode (first-class, not an afterthought) | P2 | 3 | ✅ Shipped (0.1.0) |
 | F-055 | Design-token system (see `STYLE.md`) | P1 | 3 | ✅ Shipped (0.1.0) |
 | F-056 | Accessibility pass (targets, contrast, keyboard, screen reader) | P1 | 3 | ✅ Shipped (0.3.0) |
+| F-110 | Stocking-first onboarding tour (six steps, progress bar, skip/back/swipe; replay from More) | P2 | 3 | 🧪 Testing |
+| F-111 | List sections show item counts and an open/closed chevron | P3 | 3 | 🧪 Testing |
 
 ### 4.7 Email & notifications
 
@@ -517,3 +519,4 @@ _Nothing shipped yet._
 | 2026-06-12 | 1.0 | `0.4.0` ships Phase 4: F-009, F-015, F-016, F-036, F-037, F-075, F-076, F-095, F-096, F-097 shipped. F-038 and F-062 move to Phase 6 (the automation engine generalizes them); F-024 and F-025 remain planned. |
 | 2026-06-12 | 1.0 | `0.5.0` ships Phase 5 with the mockup-parity UI (tab bar, heroes, brand faces): F-078–F-083, F-085, F-088–F-093, F-104–F-106, F-108 shipped. F-084 moves to Phase 6; F-086, F-087, F-094, F-107, F-109 remain planned. |
 | 2026-06-12 | 1.0 | `0.6.0` ships Phase 6: F-038, F-062, F-084, F-098–F-103 shipped. All six phases complete; open backlog: F-024, F-025, F-086, F-087, F-094, F-107, F-109. |
+| 2026-12-01 | 1.0 | Add F-110 (stocking-first onboarding tour) and F-111 (section counts) in 🧪 Testing. Interaction patterns only; the brand and tokens are unchanged. |

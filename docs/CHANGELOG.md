@@ -19,8 +19,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- _All six planned phases have shipped. Next up from the backlog: member removal with key
-  rotation (F-025), encrypted display names (F-024), spending summaries (F-086)._
+- A six-step onboarding tour for first-time visitors that leads with keeping the home
+  stocked (shared lists, sections by aisle, recurring staples), then splitting costs, then
+  privacy. It has a progress bar, back, skip and swipe, ends on sign-up or sign-in, and can
+  be replayed any time from More → Take the tour (F-110).
+- List sections show how many items they hold, e.g. "Produce (4)", with a chevron that
+  shows whether the section is open (F-111).
+
+### Changed
+- The sign-in tagline now leads with stocking: "Keep your home stocked, together." The empty
+  list message reads "Your list is empty. Add what the house needs below."
+
+### Fixed
+- On the More tab, menu cards no longer overflow the right edge on phones.
+- The iOS install hint no longer covers the sign-in buttons; it sits at the bottom of the
+  screen until you are in the app.
+- Toasts float above the quick-add bar instead of covering it.
+- Two inline `style` attributes were blocked by the Content Security Policy (and logged
+  errors); they are now stylesheet classes.
+- The service worker cache is bumped so installed copies pick up the new shell.
 
 ---
 

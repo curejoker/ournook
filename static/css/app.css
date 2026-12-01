@@ -773,3 +773,213 @@ html, body {
     backdrop-filter: none;
   }
 }
+
+/* ============================================================================
+   Onboarding + list-section UX (F-110). Interaction patterns only: the visuals
+   reuse the existing brand (tokens, glass material, the arch).
+   ========================================================================== */
+
+/* Fixes: menu cards fit the screen; install hint never covers sign-in buttons;
+   toasts clear the quick-add bar; spacing helpers replace blocked inline styles. */
+.pane .card { width: auto; }
+.ios-hint { bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
+body:has(#view-app:not([hidden])) .ios-hint { bottom: calc(9.75rem + env(safe-area-inset-bottom)); }
+body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
+.toast { bottom: calc(10rem + env(safe-area-inset-bottom)); }
+.stack-spaced { margin-top: var(--space-4); }
+.option-spaced { margin-bottom: var(--space-3); }
+.btn-outline { background: var(--glass-bg); border: 1px solid var(--glass-border); width: 100%; font-weight: 600; }
+
+/* List sections: count next to the name, chevron shows open/closed */
+.cat-count { margin-left: 0.25rem; font-weight: 500; letter-spacing: 0; }
+.cat-group > summary::after {
+  content: "";
+  margin-left: auto;
+  width: 0.5rem; height: 0.5rem;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--motion-base) var(--ease);
+}
+.cat-group:not([open]) > summary::after { transform: rotate(-45deg); }
+
+/* ---------- Onboarding ---------- */
+
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  padding-top: max(var(--space-4), env(safe-area-inset-top));
+}
+.ob-top { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
+.ob-back {
+  width: var(--tap-min); height: var(--tap-min); flex: none;
+  border: 1px solid var(--glass-border); border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.ob-back svg { width: 1.125rem; height: 1.125rem; }
+.ob-invisible { visibility: hidden; }
+.ob-progress { flex: 1; height: 0.375rem; border-radius: var(--radius-full); background: var(--bone); overflow: hidden; }
+:root[data-theme="dark"] .ob-progress { background: var(--surface-alt); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ob-progress { background: var(--surface-alt); } }
+.ob-progress-fill {
+  display: block; height: 100%; width: 100%;
+  background: var(--accent); border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(0.1667);
+  transition: transform var(--motion-slow) var(--ease);
+}
+.onboarding[data-step="2"] .ob-progress-fill { transform: scaleX(0.3333); }
+.onboarding[data-step="3"] .ob-progress-fill { transform: scaleX(0.5); }
+.onboarding[data-step="4"] .ob-progress-fill { transform: scaleX(0.6667); }
+.onboarding[data-step="5"] .ob-progress-fill { transform: scaleX(0.8333); }
+.onboarding[data-step="6"] .ob-progress-fill { transform: scaleX(1); }
+.ob-skip {
+  font: inherit; font-weight: 600; font-size: var(--text-sm);
+  background: none; border: none; color: var(--text-muted);
+  min-height: var(--tap-min); padding: 0 var(--space-1); cursor: pointer;
+}
+
+.ob-slides { flex: 1; display: flex; flex-direction: column; }
+.ob-slide { flex: 1; display: flex; flex-direction: column; padding: var(--space-4) 0 var(--space-2); animation: ob-in var(--motion-slow) var(--ease); }
+@keyframes ob-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ob-kicker {
+  display: flex; align-items: center; gap: 0.4375rem;
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 var(--space-2);
+}
+.ob-kicker::before {
+  content: "";
+  width: 0.75rem; height: 0.5rem; flex: none;
+  border: 2px solid var(--persimmon);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.ob-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-2);
+}
+.ob-title:focus { outline: none; }
+.ob-sub { color: var(--text-muted); font-size: 1.0625rem; line-height: 1.45; margin: 0 0 var(--space-4); max-width: 34ch; }
+.ob-visual { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-3); padding-bottom: var(--space-4); }
+
+.ob-foot {
+  position: sticky; bottom: 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+  padding: var(--space-4) 0 max(var(--space-3), env(safe-area-inset-bottom));
+}
+.btn-cta { width: 100%; min-height: 3.25rem; }
+.ob-foot .link { min-height: var(--tap-min); }
+
+/* Mock UI inside onboarding visuals (decorative, aria-hidden), built from the
+   app's own material so the tour looks like the real thing. */
+.mock {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  padding: var(--space-3) var(--space-4);
+}
+.mock-soft { box-shadow: inset 0 1px 0 var(--glass-highlight); }
+.mock-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); }
+.mock-title { font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); letter-spacing: -0.01em; }
+.mock-sub { color: var(--text-muted); font-size: var(--text-xs); }
+.mock-head .avatars { margin-left: auto; }
+.mock-sec {
+  display: flex; align-items: center; gap: 0.4375rem;
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-muted);
+  padding: var(--space-2) 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+.mock-sec:first-of-type { border-top: none; }
+.mock-sec::before {
+  content: "";
+  width: 0.75rem; height: 0.5rem; flex: none;
+  border: 2px solid var(--persimmon);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.mock-sec .chev {
+  margin-left: auto;
+  width: 0.5rem; height: 0.5rem;
+  border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted);
+  transform: rotate(-45deg);
+}
+.mock-sec .chev-open { transform: rotate(45deg) translate(-2px, -2px); }
+.mock-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 0.4375rem 0; font-size: var(--text-sm);
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+.mock-sec + .mock-row, .mock-head + .mock-row { border-top: none; }
+.mock-row .meta { margin-left: auto; color: var(--text-muted); font-size: var(--text-xs); }
+.mock-box { width: 1.25rem; height: 1.25rem; border-radius: var(--radius-full); border: 2px solid var(--ash); background: var(--surface); flex: none; position: relative; }
+.mock-box.on { background: var(--success); border-color: var(--success); }
+.mock-box.on::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 0.6875rem; }
+.mock-done { text-decoration: line-through; color: var(--text-muted); }
+.mock-search {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-muted); font-size: var(--text-sm);
+}
+.mock-bubble {
+  align-self: flex-end;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: var(--ink); color: var(--chalk);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  font-size: var(--text-sm);
+  box-shadow: var(--glass-shadow);
+}
+.mock-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.mock-chips span { background: var(--surface-alt); color: var(--text-muted); border-radius: var(--radius-full); padding: 0.1875rem 0.5625rem; font-size: 0.6875rem; font-weight: 600; }
+.mock-hero {
+  color: #fff;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  padding: var(--space-4);
+  background: linear-gradient(155deg, var(--jade), color-mix(in srgb, var(--jade) 78%, var(--cobalt)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), var(--glass-shadow);
+}
+.mock-hero .big { font-family: var(--font-display); font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; }
+.mock-hero .small { font-size: var(--text-sm); opacity: 0.95; }
+.mock-money { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--text-sm); }
+.mock-money .row-main { gap: 0; }
+.mock-money .amt { font-weight: 600; }
+.mock-money + .mock-money { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.mock-shield {
+  align-self: center;
+  width: 8rem; height: 8.5rem;
+  border-radius: 4rem 4rem var(--radius-lg) var(--radius-lg); /* the arch */
+  background: linear-gradient(155deg, var(--persimmon), color-mix(in srgb, var(--persimmon) 78%, var(--orchid)));
+  display: grid; place-items: center;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), var(--glass-shadow);
+}
+.mock-shield svg { width: 3.5rem; height: 3.5rem; }
+.mock-lines { display: flex; flex-direction: column; gap: var(--space-2); }
+.mock-line { display: flex; align-items: center; gap: var(--space-3); }
+.mock-line .tick {
+  width: 1.5rem; height: 1.5rem; border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--jade) 18%, var(--surface)); color: var(--jade);
+  display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; flex: none;
+}
+.mock .av, .mock-bubble .av { width: 1.625rem; height: 1.625rem; font-size: 0.6875rem; }
+.mock-bubble .av { border: 2px solid var(--ink); }
