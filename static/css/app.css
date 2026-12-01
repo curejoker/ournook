@@ -790,6 +790,23 @@ body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
 .option-spaced { margin-bottom: var(--space-3); }
 .btn-outline { background: var(--glass-bg); border: 1px solid var(--glass-border); width: 100%; font-weight: 600; }
 
+/* Links are cobalt (BRAND_GUIDELINES §5): persimmon text on chalk is only 2.84:1, below
+   AA; cobalt is 5.53:1. */
+.link { color: var(--cobalt); }
+
+/* Comments: the author and date sit on their own line under the comment text */
+.comments .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.comments .who .sub { display: block; font-size: var(--text-sm); color: var(--text-muted); }
+
+/* Automations: actions wrap onto their own row under the name, aligned with the text */
+.automation-row { flex-wrap: wrap; row-gap: 0; }
+.automation-row .row-main { flex: 1 1 0; }
+.automation-row .row-actions {
+  flex-basis: 100%;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  padding-left: calc(2.375rem + var(--space-3));
+}
+
 /* List sections: count next to the name, chevron shows open/closed */
 .cat-count { margin-left: 0.25rem; font-weight: 500; letter-spacing: 0; }
 .cat-group > summary::after {
@@ -968,7 +985,7 @@ body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
   align-self: center;
   width: 8rem; height: 8.5rem;
   border-radius: 4rem 4rem var(--radius-lg) var(--radius-lg); /* the arch */
-  background: linear-gradient(155deg, var(--persimmon), color-mix(in srgb, var(--persimmon) 78%, var(--orchid)));
+  background: var(--persimmon); /* solid: no gradients on the arch (BRAND_GUIDELINES §2) */
   display: grid; place-items: center;
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), var(--glass-shadow);

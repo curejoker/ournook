@@ -28,15 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The sign-in tagline now leads with stocking: "Keep your home stocked, together." The empty
-  list message reads "Your list is empty. Add what the house needs below."
+  list message follows the brand voice: "Nothing here yet. Add the first thing you need."
 
 ### Fixed
 - On the More tab, menu cards no longer overflow the right edge on phones.
+- Item comments put the author and date on their own line instead of running into the
+  comment text.
+- Automations keep their name at full width; Run now, Pause and Delete sit on a row below.
 - The iOS install hint no longer covers the sign-in buttons; it sits at the bottom of the
   screen until you are in the app.
 - Toasts float above the quick-add bar instead of covering it.
 - Two inline `style` attributes were blocked by the Content Security Policy (and logged
   errors); they are now stylesheet classes.
+- Text links are cobalt, as the brand guidelines specify; persimmon link text on chalk was
+  below WCAG AA contrast (2.84:1).
 - The service worker cache is bumped so installed copies pick up the new shell.
 
 ---

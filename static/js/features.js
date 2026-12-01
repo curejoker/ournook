@@ -948,12 +948,11 @@ export function renderAutomations() {
     });
 
     list.appendChild(
-      ctx.el("div", { class: "moneyline" }, [
+      ctx.el("div", { class: "moneyline automation-row" }, [
         catSquare("⏰", "cat-orchid"),
         main,
-        run,
-        pause,
-        del,
+        // Actions get their own row so the name keeps the full width on phones.
+        ctx.el("span", { class: "row-actions" }, [run, pause, del]),
       ])
     );
   }
