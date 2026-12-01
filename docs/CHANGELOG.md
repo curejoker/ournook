@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A click-through demo for GitHub Pages: open the site, take the tour, tap Get started and
+  land in a stocked demo household with no sign-in. It runs the real app against a stand-in
+  server inside the browser, keeps changes in that browser only, and has a "Reset the demo"
+  option on More. Email sign-in links and passkeys are off in the demo (F-114).
 - Virtual shelves, now the home screen: keep track of what's in the pantry, fridge, freezer,
   bathroom and anywhere else, with a Plenty, Low or Out level on every item. Marking an
   item low or out adds it to the shopping list, grouped by shelf; ticking it off there puts

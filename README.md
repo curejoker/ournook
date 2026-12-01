@@ -11,6 +11,9 @@ and settle-up, recurring bills, chores with rotation, house notes and contacts, 
 encrypted receipt/PDF attachments, in the four-tab mockup design.
 See [`CHANGELOG.md`](./docs/CHANGELOG.md).
 
+**Try it:** a click-through demo with sample data runs at
+<https://curejoker.github.io/ournook/> (nothing you do there leaves your browser).
+
 ---
 
 ## What this is

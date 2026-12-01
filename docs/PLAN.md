@@ -217,6 +217,7 @@ The working list, grouped by area. Quick index only; expand notable items in Sec
 | F-111 | List sections show item counts and an open/closed chevron | P3 | 3 | 🧪 Testing |
 | F-112 | Virtual shelves: home screen of shelves with plenty/low/out stock; low or out adds to the shopping list, buying restocks | P1 | 3 | 🧪 Testing |
 | F-113 | Dev-only demo button: one tap signs in to a seeded demo household (never in production) | P3 | 3 | 🧪 Testing |
+| F-114 | Click-through demo on GitHub Pages: the real client against an in-browser stand-in server, sample data only | P3 | 3 | 🧪 Testing |
 
 ### 4.7 Email & notifications
 
@@ -523,3 +524,4 @@ _Nothing shipped yet._
 | 2026-06-12 | 1.0 | `0.6.0` ships Phase 6: F-038, F-062, F-084, F-098–F-103 shipped. All six phases complete; open backlog: F-024, F-025, F-086, F-087, F-094, F-107, F-109. |
 | 2026-12-01 | 1.0 | Add F-110 (stocking-first onboarding tour) and F-111 (section counts) in 🧪 Testing. Interaction patterns only; the brand and tokens are unchanged. |
 | 2026-12-01 | 1.0 | Add F-112 (virtual shelves, now the home screen and the product's main focus) and F-113 (dev-only demo household button) in 🧪 Testing. No schema or server-visible changes for shelves. |
+| 2026-12-01 | 1.0 | Add F-114 (GitHub Pages click-through demo) in 🧪 Testing. The real app and server are unchanged; the demo lives in a generated root `index.html`. |
