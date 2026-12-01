@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nook: Brand Guidelines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1410; --chalk:#FAF4EA;
+    --persimmon:#FF5A36; --jade:#00A98F; --cobalt:#3047FF; --amber:#FFB02E; --orchid:#C44BD9; --danger:#E5392B;
+    --slate:#4A433B; --stone:#7A7268; --ash:#C9C1B5; --bone:#EBE5DA;
+
+    --bg:var(--chalk); --surface:#FFFFFF; --surface-2:#F2ECE0;
+    --text:var(--ink); --muted:#6B6258; --border:#E2DACB;
+    --display:'Bricolage Grotesque',system-ui,sans-serif;
+    --body:'Hanken Grotesk',system-ui,sans-serif;
+    --util:'Hanken Grotesk',system-ui,sans-serif;
+    --radius:16px; --radius-lg:24px;
+    --maxw:1080px;
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  [data-theme="dark"]{
+    --persimmon:#FF6E4D; --jade:#2BC9AE; --cobalt:#6A78FF; --amber:#FFC04F; --orchid:#D267E0; --danger:#FF6A5A;
+    --bg:#14110D; --surface:#211C16; --surface-2:#2C261E;
+    --text:#F5EFE4; --muted:#B0A899; --border:#3A332A; --bone:#2C261E;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--body); font-size:17px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; transition:background .4s var(--ease), color .4s var(--ease);
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+  .eyebrow{font-family:var(--util); font-size:13px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--muted);}
+  h1,h2,h3{font-family:var(--display); font-weight:800; letter-spacing:-.02em; line-height:1.02; margin:0;}
+  h2{font-size:clamp(28px,4.5vw,42px); margin-bottom:.4em;}
+  h3{font-size:22px; letter-spacing:-.01em;}
+  p{margin:.5em 0;}
+  a{color:var(--cobalt); text-underline-offset:3px;}
+  :focus-visible{outline:3px solid var(--cobalt); outline-offset:3px; border-radius:4px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--border);}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand svg{width:30px; height:30px; display:block;}
+  .brand .wm{font-family:var(--display); font-weight:800; font-size:24px; letter-spacing:-.03em;}
+  .toggle{font-family:var(--util); font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+    background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px;
+    padding:9px 16px; cursor:pointer; transition:transform .15s var(--ease), background .3s;}
+  .toggle:hover{transform:translateY(-1px);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 56px;}
+  .hero-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center;}
+  .hero h1{font-size:clamp(64px,13vw,150px); letter-spacing:-.05em; line-height:.86;}
+  .hero .tag{font-family:var(--display); font-weight:600; font-size:clamp(19px,2.6vw,26px);
+    letter-spacing:-.01em; margin:18px 0 14px; max-width:22ch;}
+  .hero .lede{color:var(--muted); max-width:42ch;}
+  .arches{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; height:300px;}
+  .arch-col{border-radius:120px 120px 18px 18px; display:flex; align-items:flex-end; justify-content:center;
+    padding-bottom:18px; transform-origin:bottom; animation:rise .7s var(--ease) both;}
+  .arch-col:nth-child(2){animation-delay:.08s;}
+  .arch-col:nth-child(3){animation-delay:.16s;}
+  .arch-col:nth-child(4){animation-delay:.24s;}
+  .arch-col .dot{width:26px; height:26px; border-radius:999px;}
+  @keyframes rise{from{transform:translateY(22px) scaleY(.9); opacity:0;} to{transform:none; opacity:1;}}
+
+  /* ---------- sections ---------- */
+  section.block{padding:56px 0; border-top:1px solid var(--border);}
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:26px;}
+  .marker{width:18px; height:13px; border-radius:999px 999px 0 0; flex:none;}
+  .grid{display:grid; gap:18px;}
+  .cols-2{grid-template-columns:repeat(2,1fr);}
+  .cols-3{grid-template-columns:repeat(3,1fr);}
+  .cols-4{grid-template-columns:repeat(4,1fr);}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px;}
+
+  /* ---------- colour swatches ---------- */
+  .swatch{border-radius:var(--radius); overflow:hidden; border:1px solid var(--border);}
+  .swatch .chip{height:124px; display:flex; align-items:flex-start; justify-content:space-between; padding:14px;
+    font-family:var(--util); font-size:12px; font-variant-numeric:tabular-nums;}
+  .swatch .chip .ratio{background:rgba(0,0,0,.16); padding:3px 8px; border-radius:999px; font-weight:700;}
+  .swatch .meta{padding:12px 14px; background:var(--surface);}
+  .swatch .meta .nm{font-family:var(--display); font-weight:700; font-size:16px;}
+  .swatch .meta .role{color:var(--muted); font-size:13px;}
+  .neutrals{display:flex; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border);}
+  .neutrals div{flex:1; height:64px; display:flex; align-items:flex-end; padding:6px; font-family:var(--util); font-size:11px; font-weight:500;}
+
+  /* ---------- type ---------- */
+  .specimen{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:26px; margin-bottom:16px;}
+  .specimen .lab{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;}
+  .specimen .big{font-size:clamp(34px,6vw,60px); line-height:1; letter-spacing:-.03em;}
+  .scale{font-family:var(--util); font-size:13px;}
+  .scale span{display:inline-block; margin-right:14px; color:var(--muted);}
+
+  /* ---------- components ---------- */
+  .btn{font-family:var(--body); font-weight:600; font-size:16px; border-radius:12px; padding:12px 20px;
+    border:2px solid transparent; cursor:pointer; transition:transform .14s var(--ease), filter .2s;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--persimmon); color:var(--chalk);}
+  .btn-primary:hover{filter:brightness(.93);}
+  .btn-secondary{background:transparent; color:var(--text); border-color:var(--text);}
+  .btn-danger{background:transparent; color:var(--danger); border-color:var(--danger);}
+  .btn-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+
+  .applist{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+  .applist .ahead{padding:16px 18px; font-family:var(--display); font-weight:700; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;}
+  .row{display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--border);}
+  .row:last-child{border-bottom:0;}
+  .handle{color:var(--stone); font-family:var(--util); letter-spacing:-2px; flex:none;}
+  .check{width:22px; height:22px; border-radius:7px; border:2px solid var(--ash); flex:none;}
+  .check.on{background:var(--jade); border-color:var(--jade); position:relative;}
+  .check.on::after{content:""; position:absolute; left:6px; top:2px; width:6px; height:11px;
+    border:solid var(--ink); border-width:0 2.5px 2.5px 0; transform:rotate(43deg);}
+  .row .nm{flex:1;}
+  .row .nm.done{color:var(--muted); text-decoration:line-through;}
+  .badge{font-family:var(--util); font-size:12px; font-weight:700; padding:4px 9px; border-radius:999px;}
+  .badge.pending{background:var(--amber); color:var(--chalk);}
+  .badge.synced{background:var(--jade); color:var(--chalk);}
+  .quickadd{display:flex; gap:10px; padding:14px 18px; background:var(--surface-2);}
+  .quickadd input{flex:1; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:10px; padding:11px 14px; font-family:var(--body); font-size:16px;}
+
+  /* ---------- voice do/don't ---------- */
+  .vt{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .vt .col{border-radius:var(--radius); padding:18px; border:1px solid var(--border);}
+  .vt .do{background:color-mix(in srgb, var(--jade) 14%, var(--surface));}
+  .vt .dont{background:color-mix(in srgb, var(--danger) 12%, var(--surface));}
+  .vt h4{margin:0 0 10px; font-family:var(--display); font-size:15px; letter-spacing:.02em; text-transform:uppercase;}
+  .vt ul{margin:0; padding-left:18px;} .vt li{margin:7px 0;}
+
+  /* ---------- misuse ---------- */
+  .miss{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; font-size:13px; color:var(--muted);}
+  .miss .demo{width:60px; height:60px; display:grid; place-items:center;}
+  .x{color:var(--danger); font-weight:700;}
+
+  .clearspace{display:flex; gap:28px; align-items:center; flex-wrap:wrap;}
+  .cs-box{position:relative; padding:30px; border:1px dashed var(--cobalt); border-radius:12px;}
+  .cs-box svg{width:72px; height:72px; display:block;}
+
+  footer{padding:40px 0 64px; border-top:1px solid var(--border); font-family:var(--util); font-size:12px; color:var(--muted);}
+
+  @media (max-width:760px){
+    .hero-grid{grid-template-columns:1fr; gap:32px;}
+    .arches{height:220px;}
+    .cols-3,.cols-4{grid-template-columns:repeat(2,1fr);}
+    .vt{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGOMARK (reusable, currentColor knockout) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <path fill="currentColor" fill-rule="evenodd"
+      d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z
+         M24 32 a6.5 6.5 0 1 0 0-13 a6.5 6.5 0 1 0 0 13 Z"/>
+  </symbol>
+</svg>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <svg style="color:var(--persimmon)"><use href="#mark"/></svg>
+      <span class="wm">nook</span>
+    </div>
+    <button class="toggle" id="themeBtn" aria-label="Toggle light and dark theme">Dark mode</button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Brand guidelines · v1.0</div>
+      <h1>nook</h1>
+      <p class="tag">A bright little corner that's just yours.</p>
+      <p class="lede">The private, end-to-end-encrypted household tracker. Warm and domestic,
+        expressed through a confident, high-contrast, colourful system.</p>
+    </div>
+    <div class="arches" aria-hidden="true">
+      <div class="arch-col" style="background:var(--persimmon)"><span class="dot" style="background:var(--chalk)"></span></div>
+      <div class="arch-col" style="background:var(--jade)"><span class="dot" style="background:var(--ink)"></span></div>
+      <div class="arch-col" style="background:var(--cobalt)"><span class="dot" style="background:var(--chalk)"></span></div>
+      <div class="arch-col" style="background:var(--amber)"><span class="dot" style="background:var(--ink)"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ESSENCE -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--persimmon)"></span><div><div class="eyebrow">01 — Essence</div><h2>Domestic warmth, said boldly</h2></div></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <p style="font-family:var(--display); font-weight:600; font-size:21px; letter-spacing:-.01em; margin-top:0;">
+          What you keep here stays yours. Only the two of you can read it.</p>
+        <p style="color:var(--muted)">Privacy software usually looks cold and grey. Nook looks like a home: a well-painted
+          room, not a beige one. We hold that tension on purpose.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:12px">Personality</div>
+        <div class="btn-row" id="traits"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--jade)"></span><div><div class="eyebrow">02 — Logo</div><h2>The niche</h2></div></div>
+    <p style="max-width:60ch; color:var(--muted); margin-top:-8px">An arch with a small shape nestled inside: a niche holding a kept thing:
+      the whole product in one glyph. Primary form is single-colour with the shape knocked out, so it works anywhere.</p>
+    <div class="grid cols-3" style="margin-top:22px">
+      <div class="card" style="text-align:center">
+        <div style="color:var(--ink); background:var(--chalk); border-radius:12px; padding:26px; display:grid; place-items:center">
+          <svg width="84" height="84" style="color:var(--persimmon)"><use href="#mark"/></svg>
+        </div>
+        <div class="eyebrow" style="margin-top:12px">Primary · knockout</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="background:var(--ink); border-radius:12px; padding:26px; display:grid; place-items:center">
+          <svg width="84" height="84" style="color:var(--chalk)"><use href="#mark"/></svg>
+        </div>
+        <div class="eyebrow" style="margin-top:12px">Reversed</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="background:var(--surface-2); border-radius:12px; padding:26px; display:grid; place-items:center">
+          <svg width="84" height="84" viewBox="0 0 48 48">
+            <path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/>
+            <circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/>
+          </svg>
+        </div>
+        <div class="eyebrow" style="margin-top:12px">Two-tone · playful</div>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:18px">
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px">Clearspace</div>
+        <div class="clearspace">
+          <div class="cs-box"><svg style="color:var(--persimmon)"><use href="#mark"/></svg></div>
+          <p style="color:var(--muted); font-size:14px; max-width:24ch; margin:0">Keep a margin equal to the arch opening on all sides. Minimum mark size 20px.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px">Don't</div>
+        <div class="grid cols-3">
+          <div class="miss"><div class="demo" style="background:linear-gradient(var(--persimmon),var(--cobalt)); border-radius:8px; color:#fff"><svg width="34" height="34"><use href="#mark"/></svg></div><span><span class="x">✕</span> gradients</span></div>
+          <div class="miss"><div class="demo" style="color:var(--orchid)"><svg width="34" height="34" style="transform:rotate(18deg)"><use href="#mark"/></svg></div><span><span class="x">✕</span> rotate / recolour</span></div>
+          <div class="miss"><div class="demo" style="color:var(--persimmon)"><svg width="46" height="30" preserveAspectRatio="none"><use href="#mark"/></svg></div><span><span class="x">✕</span> stretch</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOUR -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--cobalt)"></span><div><div class="eyebrow">03 — Colour</div><h2>Colourful, and provably high-contrast</h2></div></div>
+    <p style="max-width:62ch; color:var(--muted); margin-top:-8px">Vivid "paints" carry the energy; ink and chalk carry legibility. All text on a
+      solid brand-colour background uses <strong>white</strong>. Ink is for text on light surfaces only.
+      Each chip below shows the live white-on-colour contrast ratio.</p>
+    <div class="grid cols-3" id="swatches" style="margin-top:22px"></div>
+
+    <div class="eyebrow" style="margin:26px 0 10px">Neutrals · warm-tinted</div>
+    <div class="neutrals" id="neutrals"></div>
+  </div>
+</section>
+
+<!-- TYPE -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--amber)"></span><div><div class="eyebrow">04 — Typography</div><h2>Two voices</h2></div></div>
+
+    <div class="specimen">
+      <div class="lab"><span class="eyebrow">Display · Bricolage Grotesque · 800</span><span class="eyebrow">headlines</span></div>
+      <div class="big" style="font-family:var(--display); font-weight:800;">Keep what's yours, together.</div>
+    </div>
+    <div class="specimen">
+      <div class="lab"><span class="eyebrow">Body · Hanken Grotesk · 400–600</span><span class="eyebrow">everything readable</span></div>
+      <p style="font-family:var(--body); font-size:19px; margin:0; max-width:60ch;">Warm and highly legible. Add the milk, drag it up the list,
+        check it off at the shop. Nothing here leaves your two phones in a form anyone else can read.</p>
+    </div>
+    <div class="specimen">
+      <div class="lab"><span class="eyebrow">Labels · Hanken Grotesk · 600 uppercase</span><span class="eyebrow">tokens · labels · data</span></div>
+      <div style="font-family:var(--util); font-size:18px; font-weight:500; font-variant-numeric:tabular-nums;">--persimmon&nbsp; #FF5A36&nbsp; · &nbsp;updated_at&nbsp; · &nbsp;F-031</div>
+      <div class="scale" style="margin-top:16px">
+        <span>12</span><span>14</span><span>16</span><span>20</span><span>25</span><span>31</span><span>39</span><span>49</span>· 1.25 scale
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENTS -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--orchid)"></span><div><div class="eyebrow">05 — In the app</div><h2>Identity, applied</h2></div></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px">Buttons</div>
+        <div class="btn-row">
+          <button class="btn btn-primary">Add item</button>
+          <button class="btn btn-secondary">Send invite</button>
+          <button class="btn btn-danger">Delete</button>
+          <a href="#" style="font-weight:600">Manage devices →</a>
+        </div>
+        <p style="color:var(--muted); font-size:14px; margin-top:16px">Persimmon fill takes white text. Links and focus rings are cobalt.
+          Destructive actions stay quiet until confirmed.</p>
+      </div>
+      <div class="card" style="padding:0; overflow:hidden">
+        <div class="applist" style="border:0; border-radius:0">
+          <div class="ahead"><svg width="20" height="20" style="color:var(--persimmon)"><use href="#mark"/></svg> Groceries</div>
+          <div class="row"><span class="handle">⠿</span><span class="check on"></span><span class="nm done">Oat milk</span><span class="badge synced">synced</span></div>
+          <div class="row"><span class="handle">⠿</span><span class="check"></span><span class="nm">Dish soap</span><span class="badge pending">pending</span></div>
+          <div class="row"><span class="handle">⠿</span><span class="check"></span><span class="nm">Light bulbs ×2</span></div>
+          <div class="quickadd"><input placeholder="Add the next thing you need…" aria-label="Add item"><button class="btn btn-primary" style="padding:11px 18px">Add</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICE -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--persimmon)"></span><div><div class="eyebrow">06 — Voice &amp; tone</div><h2>Plain, warm, direct</h2></div></div>
+    <div class="vt">
+      <div class="col do">
+        <h4>Do</h4>
+        <ul>
+          <li>"Nothing here yet. Add the first thing you need."</li>
+          <li>"Saving… we'll sync this when you're back online."</li>
+          <li>"Send Sam a link to join your household."</li>
+          <li>Sentence case. Active voice. An action keeps its name.</li>
+          <li>Canadian English: "colour," "behaviour," "centre," "licence" (noun). Follow the <em>Canadian Oxford Dictionary</em>.</li>
+          <li>No em-dashes in prose. Use a comma, colon, semicolon, or a new sentence.</li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <h4>Don't</h4>
+        <ul>
+          <li>"No items found."</li>
+          <li>"Error: request queued (offline)."</li>
+          <li>"Provision a new household member credential."</li>
+          <li>Fear-marketing ("military-grade") or system jargon.</li>
+          <li>"color," "behavior," "center," "license" (noun): American spellings.</li>
+          <li>Em-dashes as a default connector or for decoration.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><span class="marker" style="background:var(--jade)"></span><div><div class="eyebrow">07 — Accessibility</div><h2>High contrast is the point</h2></div></div>
+    <div class="grid cols-4">
+      <div class="card"><div style="font-family:var(--display); font-weight:800; font-size:30px; color:var(--persimmon)">AA+</div><p style="color:var(--muted); font-size:14px; margin-bottom:0">Text &amp; UI meet WCAG AA; body aims higher.</p></div>
+      <div class="card"><div style="font-family:var(--display); font-weight:800; font-size:30px; color:var(--cobalt)">44px</div><p style="color:var(--muted); font-size:14px; margin-bottom:0">Minimum touch target (prefer 48px).</p></div>
+      <div class="card"><div style="font-family:var(--display); font-weight:800; font-size:30px; color:var(--jade)">⌨</div><p style="color:var(--muted); font-size:14px; margin-bottom:0">Visible cobalt focus ring on every control.</p></div>
+      <div class="card"><div style="font-family:var(--display); font-weight:800; font-size:30px; color:var(--amber)">↺</div><p style="color:var(--muted); font-size:14px; margin-bottom:0">Reduced motion respected; never colour alone.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">nook · internal brand guidelines · v1.0 · 2026-06-12 · working title, rebrand by swapping tokens</div>
+</footer>
+
+<script>
+  // ---------- theme toggle (in-memory only) ----------
+  const html = document.documentElement, btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    const dark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', dark ? 'light' : 'dark');
+    btn.textContent = dark ? 'Dark mode' : 'Light mode';
+    render();
+  });
+
+  // ---------- WCAG contrast ----------
+  const hexRgb = h => { h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+  const lin = c => { c/=255; return c<=.03928 ? c/12.92 : Math.pow((c+.055)/1.055,2.4); };
+  const lum = h => { const [r,g,b]=hexRgb(h).map(lin); return .2126*r+.7152*g+.0722*b; };
+  const ratio = (a,b) => { const L1=lum(a),L2=lum(b),hi=Math.max(L1,L2),lo=Math.min(L1,L2); return (hi+.05)/(lo+.05); };
+  const INK='#1A1410', CHALK='#FAF4EA';
+  const grade = r => r>=7 ? 'AAA' : r>=4.5 ? 'AA' : r>=3 ? 'AA·lg' : 'low';
+
+  const palettes = {
+    light:{ persimmon:'#FF5A36', jade:'#00A98F', cobalt:'#3047FF', amber:'#FFB02E', orchid:'#C44BD9', danger:'#E5392B' },
+    dark:{ persimmon:'#FF6E4D', jade:'#2BC9AE', cobalt:'#6A78FF', amber:'#FFC04F', orchid:'#D267E0', danger:'#FF6A5A' }
+  };
+  const roles = {
+    persimmon:'Primary · actions, the arch', jade:'Secondary · success, the dot',
+    cobalt:'Accent · links, focus, info', amber:'Highlight · pending, emphasis',
+    orchid:'Extra · range', danger:'Destructive · errors'
+  };
+  const neutrals = [['ink','#1A1410'],['slate','#4A433B'],['stone','#7A7268'],['ash','#C9C1B5'],['bone','#EBE5DA'],['chalk','#FAF4EA']];
+  const traits = ['Warm','Private','Confident','Quietly clever','Domestic','Bold'];
+
+  function bestText(hex){
+    const rInk=ratio(hex,INK), rCh=ratio(hex,CHALK);
+    return rInk>=rCh ? {t:INK,name:'ink',r:rInk} : {t:CHALK,name:'chalk',r:rCh};
+  }
+
+  function render(){
+    const mode = html.getAttribute('data-theme')==='dark' ? 'dark':'light';
+    const pal = palettes[mode];
+
+    document.getElementById('swatches').innerHTML = Object.entries(pal).map(([k,hex])=>{
+      const chalkR = ratio(hex, CHALK), r = chalkR.toFixed(2);
+      return `<div class="swatch">
+        <div class="chip" style="background:${hex}; color:${CHALK}">
+          <span>${hex.toUpperCase()}</span>
+          <span class="ratio">white · ${r}:1 ${grade(chalkR)}</span>
+        </div>
+        <div class="meta"><div class="nm">${k}</div><div class="role">${roles[k]}</div></div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('neutrals').innerHTML = neutrals.map(([n,hex])=>{
+      const txt = ratio(hex,INK) >= ratio(hex,CHALK) ? INK : CHALK;
+      return `<div style="background:${hex}; color:${txt}">${n} ${hex}</div>`;
+    }).join('');
+
+    document.getElementById('traits').innerHTML = traits.map((t,i)=>{
+      const col = Object.values(pal)[i % 6];
+      return `<span class="badge" style="background:${col}; color:${CHALK}; font-size:13px; padding:7px 13px">${t}</span>`;
+    }).join('');
+  }
+  render();
+</script>
+</body>
+</html>

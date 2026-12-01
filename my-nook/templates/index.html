@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nook</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#FF5A36">
+  <link rel="icon" href="/static/icons/logomark.svg">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <main id="screen">
+    <!-- Sign in / create account -->
+    <section id="view-auth" class="view" hidden>
+      <div class="card auth-card">
+        <svg class="auth-logo" width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/><circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/></svg>
+        <h1 class="brand">nook</h1>
+        <p class="muted" id="auth-tagline">A private place for your household.</p>
+
+        <form id="form-auth" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required
+                 inputmode="email" placeholder="you@example.com">
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 required placeholder="Your password">
+
+          <label for="password2" id="label-password2" hidden>Confirm password</label>
+          <input id="password2" name="password2" type="password" autocomplete="new-password"
+                 placeholder="Re-enter your password" hidden>
+
+          <p class="hint" id="auth-hint" hidden></p>
+          <button class="btn btn-primary" type="submit" id="auth-submit">Sign in</button>
+        </form>
+
+        <div class="alt-methods">
+          <button class="btn btn-secondary" type="button" id="btn-passkey-login" hidden>
+            Sign in with a passkey
+          </button>
+          <button class="btn btn-secondary" type="button" id="btn-magic">
+            Email me a sign-in link
+          </button>
+        </div>
+
+        <p class="switch">
+          <span id="switch-text">New here?</span>
+          <button class="link" type="button" id="auth-switch">Create an account</button>
+        </p>
+        <p class="fineprint">
+          Your data is encrypted on this device. If you forget your password, it cannot be recovered.
+        </p>
+      </div>
+    </section>
+
+    <!-- Unlock an existing session -->
+    <section id="view-unlock" class="view" hidden>
+      <div class="card auth-card">
+        <svg class="auth-logo" width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/><circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/></svg>
+        <h1 class="brand">nook</h1>
+        <p class="muted">Welcome back, <span id="unlock-email"></span>.</p>
+        <form id="form-unlock" novalidate>
+          <label for="unlock-password">Password</label>
+          <input id="unlock-password" type="password" autocomplete="current-password" required
+                 placeholder="Your password">
+          <p class="hint" id="unlock-hint" hidden></p>
+          <button class="btn btn-primary" type="submit">Unlock</button>
+        </form>
+        <div class="alt-methods">
+          <button class="btn btn-secondary" type="button" id="btn-passkey-unlock" hidden>
+            Unlock with a passkey
+          </button>
+          <button class="btn btn-secondary" type="button" id="btn-recovery-unlock" hidden>
+            Use my recovery key
+          </button>
+        </div>
+        <form id="form-recovery" novalidate hidden>
+          <label for="recovery-input">Recovery key</label>
+          <input id="recovery-input" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Paste your recovery key">
+          <p class="hint" id="recovery-hint" hidden></p>
+          <button class="btn btn-primary" type="submit">Unlock with recovery key</button>
+        </form>
+        <p class="switch">
+          <button class="link" type="button" id="unlock-signout">Sign in as someone else</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- The app, shown only after unlock: four tabs in one shell (mockup parity) -->
+    <section id="view-app" class="view" hidden>
+      <header class="appbar">
+        <span class="brandmark">
+          <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/>
+            <circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/>
+          </svg>
+          <span class="brandtext">
+            <span class="name">nook</span>
+            <span class="household" id="household-label">Your household</span>
+          </span>
+        </span>
+        <span class="spacer"></span>
+        <span id="net-dot" class="dot" title="Online"></span>
+        <span class="avatars" id="avatar-stack"></span>
+      </header>
+
+      <!-- Lists tab -->
+      <div class="pane" id="pane-lists">
+        <h2 class="screen-title">Lists</h2>
+        <nav id="list-tabs" class="tabs" aria-label="Lists"></nav>
+        <div class="list-tools">
+          <input id="search-input" type="search" placeholder="Search this list"
+                 aria-label="Search this list" autocomplete="off">
+          <button class="btn btn-ghost" type="button" id="btn-reorder" aria-pressed="false">Reorder</button>
+        </div>
+        <div id="items" class="items"></div>
+        <p id="items-empty" class="empty muted" hidden>Nothing here yet. Add your first item below.</p>
+        <p id="search-empty" class="empty muted" hidden>Nothing matches your search.</p>
+      </div>
+
+      <!-- Money tab (F-078..F-088) -->
+      <div class="pane" id="pane-money" hidden>
+        <h2 class="screen-title">Bills &amp; expenses</h2>
+        <div id="money-hero"></div>
+        <div class="stack"><button class="btn btn-primary" type="button" id="btn-settle">Settle up</button></div>
+        <div class="seg" id="money-seg" role="tablist" aria-label="Money sections">
+          <button type="button" data-seg="expenses" class="on">Expenses</button>
+          <button type="button" data-seg="bills">Bills</button>
+          <button type="button" data-seg="balances">Balances</button>
+        </div>
+        <div id="money-content"></div>
+        <div class="stack">
+          <button class="btn btn-outline" type="button" id="btn-add-expense">Add an expense</button>
+          <button class="btn btn-outline" type="button" id="btn-add-bill" hidden>Add a bill</button>
+        </div>
+      </div>
+
+      <!-- Chores tab (F-089..F-091) -->
+      <div class="pane" id="pane-chores" hidden>
+        <h2 class="screen-title">Chores</h2>
+        <div id="chore-hero"></div>
+        <h3 class="eyebrow eyebrow-static">This week</h3>
+        <div class="card" id="chore-list"></div>
+        <h3 class="eyebrow eyebrow-static">Recently done</h3>
+        <div class="card" id="chore-log"></div>
+        <div class="stack"><button class="btn btn-outline" type="button" id="btn-add-chore">Add a chore</button></div>
+      </div>
+
+      <!-- More tab -->
+      <div class="pane" id="pane-more" hidden>
+        <h2 class="screen-title">More</h2>
+        <div class="card menu">
+          <button class="menu-row" type="button" id="btn-reference">
+            <span class="cat cat-cobalt">📒</span>
+            <span class="row-main"><span class="row-title">House notes &amp; contacts</span>
+              <span class="row-meta">Rules, landlord, Wi-Fi</span></span>
+            <span class="chevron">›</span>
+          </button>
+          <button class="menu-row" type="button" id="btn-household">
+            <span class="cat cat-persimmon">👥</span>
+            <span class="row-main"><span class="row-title">Household &amp; members</span>
+              <span class="row-meta" id="household-menu-meta">Members and invites</span></span>
+            <span class="chevron">›</span>
+          </button>
+          <button class="menu-row" type="button" id="btn-security">
+            <span class="cat cat-jade">🔑</span>
+            <span class="row-main"><span class="row-title">Security &amp; devices</span>
+              <span class="row-meta">Passkeys, recovery key, password</span></span>
+            <span class="chevron">›</span>
+          </button>
+          <button class="menu-row" type="button" id="btn-automations">
+            <span class="cat cat-orchid">⏰</span>
+            <span class="row-main"><span class="row-title">Automations</span>
+              <span class="row-meta">Recurring items and reminders, on schedule or on demand</span></span>
+            <span class="chevron">›</span>
+          </button>
+          <button class="menu-row" type="button" id="btn-export">
+            <span class="cat cat-amber">📄</span>
+            <span class="row-main"><span class="row-title">Export expenses</span>
+              <span class="row-meta">CSV for a spreadsheet</span></span>
+            <span class="chevron">›</span>
+          </button>
+        </div>
+        <div class="privacy">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>
+          <span>Only your household can read what's in here. Lists, money, chores, and notes
+            are encrypted on your devices before they ever reach the server.</span>
+        </div>
+        <div class="stack" style="margin-top: var(--space-4)">
+          <button class="btn btn-outline" type="button" id="btn-lock">Lock now</button>
+          <button class="btn-danger-text" type="button" id="btn-logout">Sign out</button>
+        </div>
+      </div>
+
+      <form id="quick-add" class="quick-add">
+        <input id="quick-add-input" type="text" autocomplete="off" placeholder="Add an item"
+               aria-label="Add an item" list="item-history">
+        <datalist id="item-history"></datalist>
+        <button class="btn btn-primary" type="submit" aria-label="Add item">Add</button>
+      </form>
+
+      <nav class="tabbar" aria-label="Main">
+        <button class="tab tab-on" type="button" data-pane="lists">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="3.5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+          Lists
+        </button>
+        <button class="tab" type="button" data-pane="money">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-1.8 2.5-1.8s2.5.6 2.5 1.8-1.1 1.6-2.5 1.6-2.5.5-2.5 1.7 1.1 1.8 2.5 1.8 2.5-.6 2.5-1.8"/></svg>
+          Money
+        </button>
+        <button class="tab" type="button" data-pane="chores">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 13l4 4L20 5"/><path d="M4 20h16" opacity=".4"/></svg>
+          Chores
+        </button>
+        <button class="tab" type="button" data-pane="more">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+          More
+        </button>
+      </nav>
+    </section>
+
+    <!-- Add expense / bill (drill-down) -->
+    <section id="view-money-form" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="money-form-back">‹ Back</button>
+        <span class="appbar-brand" id="money-form-title">Add an expense</span>
+      </header>
+      <div class="panel">
+        <form id="form-money" novalidate>
+          <label for="money-desc">What was it?</label>
+          <input id="money-desc" type="text" autocomplete="off" placeholder="e.g. Groceries">
+          <label for="money-amount">Amount</label>
+          <input id="money-amount" type="text" inputmode="decimal" placeholder="0.00">
+          <label for="money-payer">Who paid (or fronts it)?</label>
+          <select id="money-payer"></select>
+
+          <div id="money-expense-fields">
+            <label for="money-category">Category</label>
+            <input id="money-category" type="text" autocomplete="off" placeholder="e.g. Groceries">
+            <fieldset class="assignees">
+              <legend>Split between</legend>
+              <div id="money-participants"></div>
+            </fieldset>
+            <label for="money-split-mode">Split</label>
+            <select id="money-split-mode">
+              <option value="equal">Equally</option>
+              <option value="exact">Exact amounts</option>
+              <option value="percent">Percentages</option>
+            </select>
+            <div id="money-split-inputs"></div>
+            <label for="money-attachment">Receipt or bill (optional)</label>
+            <input id="money-attachment" type="file" accept="image/*,.pdf">
+          </div>
+
+          <div id="money-bill-fields" hidden>
+            <label for="money-due-day">Due on day of the month (1–28)</label>
+            <input id="money-due-day" type="number" min="1" max="28" value="1">
+          </div>
+
+          <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Add chore (drill-down) -->
+    <section id="view-chore-form" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="chore-form-back">‹ Back</button>
+        <span class="appbar-brand">Add a chore</span>
+      </header>
+      <div class="panel">
+        <form id="form-chore" novalidate>
+          <label for="chore-name">Chore</label>
+          <input id="chore-name" type="text" autocomplete="off" placeholder="e.g. Take out recycling">
+          <label for="chore-cadence">How often?</label>
+          <select id="chore-cadence">
+            <option value="1">Daily</option>
+            <option value="3">Every 3 days</option>
+            <option value="7" selected>Weekly</option>
+            <option value="14">Every 2 weeks</option>
+            <option value="30">Monthly</option>
+          </select>
+          <p class="fineprint">Turns rotate through everyone in the household, round-robin.</p>
+          <button class="btn btn-primary" type="submit">Add chore</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Automations (drill-down; F-098..F-103) -->
+    <section id="view-automations" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="automations-back">‹ Back</button>
+        <span class="appbar-brand">Automations</span>
+      </header>
+      <div class="panel">
+        <div class="card" id="automation-list"></div>
+        <p id="no-automations" class="muted" hidden>Nothing scheduled yet. Set up the weekly
+          staples once and let them add themselves.</p>
+
+        <h2 class="panel-heading">New automation</h2>
+        <form id="form-automation" novalidate>
+          <label for="auto-name">Name</label>
+          <input id="auto-name" type="text" autocomplete="off" placeholder="e.g. Weekly staples">
+          <label for="auto-kind">What it does</label>
+          <select id="auto-kind">
+            <option value="items">Add items to a list</option>
+            <option value="reminder">Remind us by email (content-free)</option>
+          </select>
+          <div id="auto-items-fields">
+            <label for="auto-list">Which list</label>
+            <select id="auto-list"></select>
+            <label for="auto-items">Items, one per line</label>
+            <textarea id="auto-items" rows="3" placeholder="Oat milk&#10;Eggs&#10;Bread"></textarea>
+          </div>
+          <label for="auto-cadence">How often</label>
+          <select id="auto-cadence">
+            <option value="86400">Daily</option>
+            <option value="604800" selected>Weekly</option>
+            <option value="1209600">Every 2 weeks</option>
+            <option value="2592000">Monthly</option>
+          </select>
+          <label class="assignee-option" style="margin-bottom: var(--space-3)">
+            <input type="checkbox" id="auto-remind">
+            <span>Also email everyone a content-free nudge when it runs</span>
+          </label>
+          <button class="btn btn-primary" type="submit">Add automation</button>
+        </form>
+        <p class="fineprint">The server only ever sees the schedule, never what an
+          automation does; your devices do the actual work when you open the app.</p>
+      </div>
+    </section>
+
+    <!-- House notes & contacts (drill-down; F-092, F-093) -->
+    <section id="view-reference" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="reference-back">‹ Back</button>
+        <span class="appbar-brand">House</span>
+      </header>
+      <div class="panel">
+        <h2 class="panel-heading">House notes</h2>
+        <form id="form-note">
+          <textarea id="note-text" rows="5" placeholder="Wi-Fi password, quiet hours, guest rules…"></textarea>
+          <button class="btn btn-primary" type="submit">Save notes</button>
+        </form>
+
+        <h2 class="panel-heading">Contacts</h2>
+        <div class="card" id="contact-list"></div>
+        <p id="no-contacts" class="muted" hidden>No contacts yet. Landlord, plumber, internet…</p>
+        <form id="form-contact" class="comment-form">
+          <input id="contact-name" type="text" autocomplete="off" placeholder="Who (e.g. Landlord · Priya)" aria-label="Contact name">
+          <input id="contact-value" type="text" autocomplete="off" placeholder="Number or note" aria-label="Contact detail">
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Household: roster, invites, admission (Phase 2) -->
+    <section id="view-household" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="household-back">‹ Back</button>
+        <span class="appbar-brand">Household</span>
+      </header>
+      <div class="panel">
+        <h2 class="panel-heading">Members</h2>
+        <ul id="roster" class="roster"></ul>
+
+        <h2 class="panel-heading">Open invites</h2>
+        <ul id="open-invites" class="roster"></ul>
+        <p id="no-invites" class="muted" hidden>No open invites.</p>
+
+        <form id="form-invite" class="invite-form">
+          <label for="invite-email">Invite someone by email</label>
+          <input id="invite-email" type="email" inputmode="email" placeholder="roommate@example.com">
+          <button class="btn btn-primary" type="submit">Send invite</button>
+        </form>
+        <p class="fineprint">
+          When they register, you (or any member) admit them from this screen. Admitting shares
+          the household's encryption key with them; the server only ever holds a sealed copy.
+        </p>
+      </div>
+    </section>
+
+    <!-- Security: password, recovery key, passkeys (Phase 4) -->
+    <section id="view-security" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="security-back">‹ Back</button>
+        <span class="appbar-brand">Security</span>
+      </header>
+      <div class="panel">
+        <h2 class="panel-heading">Recovery key</h2>
+        <p class="muted" id="recovery-blurb">Your recovery key is the escape hatch if you
+          forget your password. Generate it once and keep it somewhere safe; it is shown
+          only this once and never stored anywhere else.</p>
+        <div id="recovery-reveal" class="recovery-reveal" hidden>
+          <code id="recovery-code"></code>
+          <p class="hint-warn">Write this down now. It will not be shown again.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="btn-recovery">Generate recovery key</button>
+
+        <h2 class="panel-heading">Change password</h2>
+        <form id="form-password" novalidate>
+          <label for="new-password">New password</label>
+          <input id="new-password" type="password" autocomplete="new-password"
+                 placeholder="At least 8 characters">
+          <label for="new-password2">Confirm new password</label>
+          <input id="new-password2" type="password" autocomplete="new-password"
+                 placeholder="Re-enter it">
+          <p class="hint" id="password-hint" hidden></p>
+          <button class="btn btn-primary" type="submit">Change password</button>
+        </form>
+
+        <h2 class="panel-heading">Passkeys</h2>
+        <ul id="passkey-list" class="roster"></ul>
+        <p id="no-passkeys" class="muted" hidden>No passkeys on this account yet.</p>
+        <button class="btn btn-outline" type="button" id="btn-add-passkey" hidden>Add a passkey to this device</button>
+      </div>
+    </section>
+
+    <!-- Item detail: note, category, assignment, comments (Phase 4) -->
+    <section id="view-item" class="view" hidden>
+      <header class="appbar">
+        <button class="btn btn-ghost" type="button" id="item-back">‹ Back</button>
+        <span class="appbar-brand" id="item-title">Item</span>
+      </header>
+      <div class="panel">
+        <form id="form-item-detail">
+          <label for="item-note">Note</label>
+          <textarea id="item-note" rows="3" placeholder="Anything the household should know"></textarea>
+          <label for="item-category">Category</label>
+          <input id="item-category" type="text" autocomplete="off" placeholder="e.g. Produce"
+                 list="category-history">
+          <datalist id="category-history"></datalist>
+          <fieldset class="assignees">
+            <legend>Assigned to</legend>
+            <div id="assignee-options"></div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+
+        <h2 class="panel-heading">Comments</h2>
+        <ul id="comment-list" class="comments"></ul>
+        <p id="no-comments" class="muted" hidden>No comments yet.</p>
+        <form id="form-comment" class="comment-form">
+          <input id="comment-input" type="text" autocomplete="off" placeholder="Add a comment"
+                 aria-label="Add a comment">
+          <button class="btn btn-primary" type="submit">Post</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Waiting to be admitted (pending member) -->
+    <section id="view-waiting" class="view" hidden>
+      <div class="card auth-card">
+        <svg class="auth-logo" width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--persimmon)" d="M9 43 V20 a15 15 0 0 1 30 0 V43 a1 1 0 0 1-1 1 H10 a1 1 0 0 1-1-1 Z"/><circle cx="24" cy="25.5" r="6.5" fill="var(--jade)"/></svg>
+        <h1 class="brand">nook</h1>
+        <p class="muted">You've joined the household. A current member now needs to let you
+          in from their device; this shares the household's encryption key with you.</p>
+        <p class="hint" id="waiting-status" hidden></p>
+        <button class="btn btn-primary" type="button" id="waiting-refresh">Check again</button>
+        <p class="switch">
+          <button class="link" type="button" id="waiting-signout">Sign out</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="sr-live" class="sr-only" role="status" aria-live="polite"></div>
+
+  <div id="ios-hint" class="ios-hint" hidden>
+    <span>Install Nook: tap the share button, then "Add to Home Screen".</span>
+    <button class="btn btn-ghost" type="button" id="ios-hint-dismiss" aria-label="Dismiss install hint">✕</button>
+  </div>
+
+  <!-- Vendored dependencies, pinned with Subresource Integrity. -->
+  <script defer src="/static/js/vendor/sodium.js"
+          integrity="sha384-gGYV982xpPN0FT3jBLUdgauCKNmZ8dJY7eay5p63OUi4jYLv0a3WButiin4OnI5w"></script>
+  <script defer src="/static/js/vendor/sortable.js"
+          integrity="sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

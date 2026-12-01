@@ -1,0 +1,12 @@
+{
+  "name": "nook-crypto-tests",
+  "private": true,
+  "type": "module",
+  "description": "Crypto round-trip tests for Nook's client key hierarchy (see crypto_roundtrip.mjs).",
+  "scripts": {
+    "test": "node crypto_roundtrip.mjs"
+  },
+  "devDependencies": {
+    "libsodium-wrappers-sumo": "0.7.15"
+  }
+}
