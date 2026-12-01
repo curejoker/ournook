@@ -4,7 +4,7 @@ How Hearth works. For *what* we're building see [`PLAN.md`](./PLAN.md); for the 
 rationale see [`SECURITY.md`](./SECURITY.md); for the reasoning behind specific choices see
 [`DECISIONS.md`](./DECISIONS.md).
 
-- **Last updated:** 2026-12-01 (virtual shelves ride on lists/items; see §4)
+- **Last updated:** 2026-12-01 (virtual shelves ride on lists/items, §4; Pages demo, §6)
 
 ---
 
@@ -260,6 +260,14 @@ tell a shelf from a shopping list or see stock levels.
   base64, so v0.1.0 serves no standalone `.wasm` file (F-073 deferred). The CSP allows
   `'wasm-unsafe-eval'` for the WASM compile.
 - Secrets supplied as **environment variables** (see [`.env.example`](../.env.example)).
+
+**GitHub Pages demo (F-114).** Separately from the real deployment, GitHub Pages serves the
+generated root `index.html` as a static click-through demo. It runs the unmodified client,
+crypto included, against `static/js/demo-server.js`: a fetch interceptor that mirrors the
+`/api` and `/auth` JSON contract and keeps ciphertext rows in the visitor's `localStorage`.
+The demo account's password is public, so demo data is not private by design. The Flask app
+never loads the stand-in (`tests/test_demo_build.py`), and the client only enters demo mode
+when it is present (`globalThis.NOOK_DEMO`).
 - Local dev: `python run_dev.py` serves over `http://localhost` (a secure context, so Web
   Crypto and service workers work without a TLS cert); production runs via `passenger_wsgi.py`.
 - Cron jobs: nightly encrypted DB backup (with WAL checkpoint) and expired-token purge.

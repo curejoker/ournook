@@ -1106,3 +1106,15 @@ body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
   font-size: var(--text-sm);
 }
 .shelf-add .btn, .shelf-new .btn { width: auto; flex: none; }
+
+/* GitHub Pages demo (F-114): the demo button is the main way in, so it looks like one.
+   On the tour, Get started and Skip already open the demo, so it stays out of the way. */
+.btn-dev.btn-demo {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-base);
+  font-weight: 600;
+  min-height: 3.25rem;
+}
+#view-onboarding .btn-demo { display: none; }

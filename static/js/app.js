@@ -11,6 +11,10 @@ import * as webauthn from "./webauthn.js";
 
 const $ = (id) => document.getElementById(id);
 
+/* True only on the static GitHub Pages demo, where static/js/demo-server.js stands in for
+   the server (F-114). The Flask app never loads that file, so this is false there. */
+const isDemo = () => !!globalThis.NOOK_DEMO;
+
 const state = {
   bundle: null, // server key bundle (ciphertext + references)
   email: "",
@@ -132,7 +136,8 @@ function showView(name) {
 /* ---------- boot ---------- */
 
 async function boot() {
-  registerServiceWorker();
+  if (!isDemo()) registerServiceWorker(); // the demo has no server to cache against
+
   wireEvents();
   updateNetDot();
   maybeShowIosHint();
@@ -149,19 +154,26 @@ async function boot() {
   window.addEventListener("offline", updateNetDot);
 
   // Passkey controls only appear where WebAuthn is available.
-  const pk = webauthn.isSupported();
+  const pk = webauthn.isSupported() && !isDemo(); // passkeys need a real domain
   $("btn-passkey-login").hidden = !pk;
   $("btn-add-passkey").hidden = !pk;
+  if (isDemo()) setupDemoMode();
 
   const params = new URLSearchParams(location.search);
   const magicInvalid = params.get("magic") === "invalid";
   state.inviteToken = params.get("invite");
-  if (magicInvalid || state.inviteToken) history.replaceState(null, "", "/");
+  if (magicInvalid || state.inviteToken) history.replaceState(null, "", location.pathname);
 
   await crypto.ready();
 
   try {
     const bundle = await api.bootstrap();
+    if (bundle && bundle.household && isDemo()) {
+      // The demo has one shared demo account: go straight back in, no unlock screen.
+      showView("auth");
+      await openDemo();
+      return;
+    }
     if (bundle && bundle.household) {
       // A live session wins over an invite link; drop the token so it can never leak
       // into a later registration from this page session.
@@ -186,6 +198,11 @@ async function boot() {
   }
   if (!magicInvalid && !onboardingSeen()) {
     showOnboarding(false);
+    return;
+  }
+  if (isDemo()) {
+    showView("auth");
+    await openDemo();
     return;
   }
   setAuthMode("login");
@@ -246,6 +263,12 @@ function finishOnboarding(mode) {
     showView("app");
     return;
   }
+  if (isDemo()) {
+    // No accounts in the demo: Get started (or "I already have an account") opens it.
+    showView("auth");
+    openDemo();
+    return;
+  }
   setAuthMode(mode);
   showView("auth");
   $("email").focus();
@@ -256,7 +279,33 @@ function finishOnboarding(mode) {
    production). It signs in through the normal encrypted login/register flows with a fixed
    demo account, so nothing about key handling is bypassed. */
 const DEMO_ACCOUNT = { email: "demo@nook.test", password: "nook-demo-household" };
-const DEMO_LABEL = "Dev: open the demo household";
+const DEMO_LABEL_DEV = "Dev: open the demo household";
+const DEMO_LABEL_PAGES = "Open the demo household";
+const demoLabel = () => (isDemo() ? DEMO_LABEL_PAGES : DEMO_LABEL_DEV);
+
+/* GitHub Pages demo (F-114): relabel the demo buttons, hide what needs a real server
+   (email sign-in links), and offer a reset in More. */
+function setupDemoMode() {
+  for (const b of document.querySelectorAll("[data-dev-demo]")) {
+    b.textContent = DEMO_LABEL_PAGES;
+    b.classList.add("btn-demo");
+  }
+  $("btn-magic").hidden = true;
+  const reset = $("btn-reset-demo");
+  reset.hidden = false;
+  reset.addEventListener("click", async () => {
+    if (!window.confirm("Reset the demo? Everything you changed goes back to the start.")) return;
+    try {
+      globalThis.NOOK_DEMO_RESET();
+      await store.clearAll();
+      localStorage.removeItem(ONBOARDING_KEY);
+    } catch {
+      /* best effort: a reload still starts fresh in memory */
+    }
+    crypto.lock();
+    location.reload();
+  });
+}
 
 async function openDemo() {
   const buttons = [...document.querySelectorAll("[data-dev-demo]")];
@@ -293,7 +342,7 @@ async function openDemo() {
   } finally {
     for (const b of buttons) {
       b.disabled = false;
-      b.textContent = DEMO_LABEL;
+      b.textContent = demoLabel();
     }
   }
 }

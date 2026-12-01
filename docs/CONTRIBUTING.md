@@ -32,6 +32,21 @@ the welcome, sign-in and unlock screens. It signs in to `demo@nook.test` through
 encrypted flows, creating and seeding the account with stocked shelves on first use. It
 never renders in production. To start over, stop the server and delete `./appdata/`.
 
+### GitHub Pages demo (F-114)
+
+The repo root `index.html` is a **generated** page that GitHub Pages serves as a
+click-through demo. It loads the real client from `static/` plus `static/js/demo-server.js`,
+which answers the app's `/api` and `/auth` requests inside the browser. Rebuild it whenever
+you change `templates/index.html`:
+
+```bash
+python scripts/build_demo.py
+```
+
+`tests/test_demo_build.py` fails if the committed page is stale, and checks the Flask app
+never loads the stand-in. Keep asset paths in CSS relative (`url('../fonts/…')`) so they work
+under the Pages subpath as well as on the real server.
+
 The browser service worker caches the app shell, so after editing `static/` files do a hard
 reload (or clear caches in DevTools → Application) to pick up changes during development.
 
