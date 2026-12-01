@@ -1,0 +1,14 @@
+# Normalize line endings: text files are stored and checked out as LF, so the repo behaves
+# identically on Windows, macOS, and the Linux host. This stops the CRLF churn that otherwise
+# rewrites files on checkout.
+* text=auto eol=lf
+
+# Vendored / binary assets: never apply end-of-line conversion. Critical for
+# static/js/vendor/sodium.js, whose bytes are pinned by Subresource Integrity in index.html;
+# any rewrite would change its hash and the browser would block it.
+static/js/vendor/* binary
+*.png binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary

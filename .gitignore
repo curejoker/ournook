@@ -1,0 +1,39 @@
+# Secrets & config
+.env
+.env.*
+!.env.example
+
+# Database (never commit user data, even encrypted)
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+appdata/
+backups/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node / frontend tooling (if introduced)
+node_modules/
+dist/
+.cache/
+
+# Passenger / cPanel
+tmp/
+passenger.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

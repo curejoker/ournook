@@ -1,0 +1,15 @@
+# Nook: Python dependencies. Pin minor versions; this is the runtime.
+Flask>=3.0,<4.0
+python-dotenv>=1.0          # loads .env in development only
+webauthn>=2.0,<3.0          # py_webauthn: WebAuthn / passkey assertion verification (F-005, F-006)
+
+# SQLite  -> stdlib sqlite3 (no dependency)
+# Crypto  -> performed in the browser (libsodium.js + WebCrypto); the server stores ciphertext
+# SMTP    -> stdlib smtplib (no dependency); used for magic links and invites
+
+# --- dev / tooling (see STYLE.md) ---
+pytest>=8.0
+black>=24.0
+isort>=5.13
+ruff>=0.5
+mypy>=1.10
