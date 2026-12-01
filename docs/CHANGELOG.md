@@ -19,9 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Virtual shelves, now the home screen: keep track of what's in the pantry, fridge, freezer,
+  bathroom and anywhere else, with a Plenty, Low or Out level on every item. Marking an
+  item low or out adds it to the shopping list, grouped by shelf; ticking it off there puts
+  it back to Plenty. New households get one-tap starter shelves (F-112).
+- A dev-only "Open the demo household" button on the welcome, sign-in and unlock screens.
+  One tap signs in to a demo account full of stocked shelves. It needs both a non-production
+  app and `DEV_DEMO_BUTTON` (set by `run_dev.py`), so it never appears on the live site
+  (F-113).
 - A six-step onboarding tour for first-time visitors that leads with keeping the home
-  stocked (shared lists, sections by aisle, recurring staples), then splitting costs, then
-  privacy. It has a progress bar, back, skip and swipe, ends on sign-up or sign-in, and can
+  stocked (shelves, low items going straight onto the list, shopping together, recurring
+  staples), then splitting costs, then privacy. It has a progress bar, back, skip and swipe, ends on sign-up or sign-in, and can
   be replayed any time from More → Take the tour (F-110).
 - List sections show how many items they hold, e.g. "Produce (4)", with a chevron that
   shows whether the section is open (F-111).

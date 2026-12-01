@@ -1000,3 +1000,106 @@ body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
 }
 .mock .av, .mock-bubble .av { width: 1.625rem; height: 1.625rem; font-size: 0.6875rem; }
 .mock-bubble .av { border: 2px solid var(--ink); }
+
+/* ============================================================================
+   Virtual shelves (F-112) and the dev demo button (F-113)
+   ========================================================================== */
+
+:root {
+  /* Stock levels: tinted fills with darkened text so every label passes AA (BRAND §7) */
+  --stock-plenty-bg: color-mix(in srgb, var(--jade) 18%, var(--surface));
+  --stock-plenty-fg: color-mix(in srgb, var(--jade) 62%, var(--ink));
+  --stock-low-bg: color-mix(in srgb, var(--amber) 28%, var(--surface));
+  --stock-low-fg: #7a5200;
+  --stock-out-bg: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  --stock-out-fg: color-mix(in srgb, var(--danger) 72%, var(--ink));
+}
+:root[data-theme="dark"] { --stock-plenty-fg: var(--jade); --stock-low-fg: var(--amber); --stock-out-fg: var(--danger); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --stock-plenty-fg: var(--jade); --stock-low-fg: var(--amber); --stock-out-fg: var(--danger); }
+}
+
+.pane .card.shelf { padding: var(--space-1) var(--space-3) var(--space-3); margin-bottom: var(--space-3); }
+.shelf-head { display: flex; align-items: center; gap: 0.4375rem; min-height: var(--tap); }
+.shelf-head::before {
+  content: "";
+  width: 0.75rem; height: 0.5rem; flex: none;
+  border: 2px solid var(--persimmon);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.shelf-name { font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); letter-spacing: -0.01em; margin: 0; }
+.shelf-head .chip { margin-left: auto; }
+.shelf-items { list-style: none; margin: 0; padding: 0; }
+.shelf-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+.shelf-item-name { min-width: 0; overflow-wrap: anywhere; }
+/* Very narrow screens or large text: stock buttons drop under the name, ✕ stays right */
+@media (max-width: 22rem) {
+  .shelf-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .shelf-item .stock { grid-column: 1; grid-row: 2; justify-self: start; }
+  .shelf-item .item-del { grid-column: 2; grid-row: 1 / span 2; }
+}
+.shelf-item.needs .shelf-item-name { font-weight: 600; }
+.shelf-item .item-del {
+  width: 2.25rem; height: 2.25rem; min-height: 2.25rem; padding: 0;
+  border-radius: var(--radius-full); color: var(--text-muted);
+}
+
+.stock { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-full); background: var(--surface-alt); }
+.stock-btn {
+  font: inherit; font-size: var(--text-xs); font-weight: 600;
+  min-height: var(--tap-min); min-width: 3.25rem; padding: 0 var(--space-2);
+  border: none; border-radius: var(--radius-full);
+  background: transparent; color: var(--text-muted); cursor: pointer;
+  transition: background var(--motion-base) var(--ease), color var(--motion-base) var(--ease), transform var(--motion-fast) var(--ease);
+}
+.stock-btn:active { transform: scale(0.94); }
+.stock-btn.on.stock-plenty { background: var(--stock-plenty-bg); color: var(--stock-plenty-fg); }
+.stock-btn.on.stock-low { background: var(--stock-low-bg); color: var(--stock-low-fg); }
+.stock-btn.on.stock-out { background: var(--stock-out-bg); color: var(--stock-out-fg); }
+
+.shelf-add { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.shelf-add input { margin: 0; flex: 1; min-width: 0; min-height: var(--tap-min); }
+.shelf-new { display: flex; gap: var(--space-2); margin: var(--space-2) var(--gutter) 0; }
+.shelf-new input { margin: 0; flex: 1; min-width: 0; min-height: var(--tap-min); }
+
+.shelf-setup { text-align: left; padding: var(--space-6) var(--space-4); }
+.shelf-setup-title { font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); color: var(--text); margin: 0 0 var(--space-1); }
+.shelf-setup .muted { margin: 0 0 var(--space-4); }
+.shelf-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip-btn {
+  font: inherit; font-weight: 600; font-size: var(--text-sm);
+  min-height: var(--tap-min); padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong); color: var(--text); cursor: pointer;
+}
+.chip-btn:disabled { opacity: 0.5; }
+
+/* Onboarding mocks for shelves */
+.mock-stock {
+  margin-left: auto;
+  font-size: 0.6875rem; font-weight: 600;
+  border-radius: var(--radius-full); padding: 0.1875rem 0.625rem;
+}
+.mock-stock.plenty { background: var(--stock-plenty-bg); color: var(--stock-plenty-fg); }
+.mock-stock.low { background: var(--stock-low-bg); color: var(--stock-low-fg); }
+.mock-stock.out { background: var(--stock-out-bg); color: var(--stock-out-fg); }
+.mock-pill { margin-left: auto; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0; text-transform: none; border-radius: var(--radius-full); padding: 0.1875rem 0.5625rem; }
+.pill-amber { background: var(--stock-low-bg); color: var(--stock-low-fg); }
+
+/* Dev-only demo button: deliberately looks like a developer affordance, not a product CTA */
+.btn-dev {
+  width: 100%;
+  margin-top: var(--space-3);
+  background: transparent;
+  border: 2px dashed var(--cobalt);
+  color: var(--cobalt);
+  font-size: var(--text-sm);
+}
+.shelf-add .btn, .shelf-new .btn { width: auto; flex: none; }

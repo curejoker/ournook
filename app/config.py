@@ -41,6 +41,8 @@ class Config:
     # Dev-only: return the magic link in the request response so it is testable without SMTP.
     # Ignored in production (the link is only ever emailed there).
     MAGIC_LINK_DEV_RETURN = _env_bool("MAGIC_LINK_DEV_RETURN", False)
+    # Dev only: show a one-tap "open the demo household" button. Ignored in production.
+    DEV_DEMO_BUTTON = _env_bool("DEV_DEMO_BUTTON", False)
 
     # Auth rate limiting (in-memory, per process; see SECURITY.md §5, PLAN.md F-008).
     RATELIMIT_AUTH_PER_MINUTE = int(os.environ.get("RATELIMIT_AUTH_PER_MINUTE", "10"))

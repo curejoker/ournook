@@ -28,22 +28,44 @@
       <div class="ob-slides">
         <article class="ob-slide" data-step="1">
           <p class="ob-kicker">Welcome to Nook</p>
-          <h1 class="ob-title" tabindex="-1">Keep your home stocked</h1>
-          <p class="ob-sub">One shared list for everything the house runs on, from groceries to toilet paper.</p>
+          <h1 class="ob-title" tabindex="-1">Your home, shelf by shelf</h1>
+          <p class="ob-sub">See what's in the pantry, fridge and bathroom cabinet at a glance, and what's running low.</p>
           <div class="ob-visual" aria-hidden="true">
             <div class="mock">
-              <div class="mock-head"><span class="mock-title">Groceries</span><span class="mock-sub">By aisle</span></div>
-              <div class="mock-sec">Produce <span class="cat-count">(3)</span><span class="chev chev-open"></span></div>
-              <div class="mock-row"><span class="mock-box on"></span><span class="mock-done">Garlic</span></div>
-              <div class="mock-row"><span class="mock-box"></span>Yellow onions</div>
-              <div class="mock-row"><span class="mock-box"></span>Baby spinach</div>
-              <div class="mock-sec">Household <span class="cat-count">(1)</span><span class="chev chev-open"></span></div>
-              <div class="mock-row"><span class="mock-box"></span>Paper towels</div>
+              <div class="mock-sec">Pantry <span class="cat-count">(4)</span><span class="mock-pill pill-amber">2 to buy</span></div>
+              <div class="mock-row">Olive oil<span class="mock-stock plenty">Plenty</span></div>
+              <div class="mock-row">Basmati rice<span class="mock-stock low">Low</span></div>
+              <div class="mock-row">Coffee beans<span class="mock-stock out">Out</span></div>
+              <div class="mock-row">Pasta<span class="mock-stock plenty">Plenty</span></div>
+              <div class="mock-sec">Fridge <span class="cat-count">(2)</span></div>
+              <div class="mock-row">Eggs<span class="mock-stock plenty">Plenty</span></div>
+              <div class="mock-row">Greek yogurt<span class="mock-stock plenty">Plenty</span></div>
             </div>
           </div>
         </article>
 
         <article class="ob-slide" data-step="2" hidden>
+          <p class="ob-kicker">Shopping list</p>
+          <h1 class="ob-title" tabindex="-1">Running low? It's on the list</h1>
+          <p class="ob-sub">Mark something low or out and Nook adds it to the shopping list. Tick it off at the store and the shelf restocks itself.</p>
+          <div class="ob-visual" aria-hidden="true">
+            <div class="mock">
+              <div class="mock-sec">Fridge</div>
+              <div class="mock-row">Oat milk<span class="mock-stock low">Low</span></div>
+            </div>
+            <div class="mock-bubble"><span class="av av-jade">✓</span>Oat milk added to My list</div>
+            <div class="mock">
+              <div class="mock-head"><span class="mock-title">My list</span></div>
+              <div class="mock-sec">Fridge <span class="cat-count">(1)</span><span class="chev chev-open"></span></div>
+              <div class="mock-row"><span class="mock-box"></span>Oat milk</div>
+              <div class="mock-sec">Pantry <span class="cat-count">(2)</span><span class="chev chev-open"></span></div>
+              <div class="mock-row"><span class="mock-box"></span>Basmati rice</div>
+              <div class="mock-row"><span class="mock-box"></span>Coffee beans</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ob-slide" data-step="3" hidden>
           <p class="ob-kicker">Shared lists</p>
           <h1 class="ob-title" tabindex="-1">Stock up together</h1>
           <p class="ob-sub">Everyone in the household sees the same list, live. Whoever is at the store ticks things off.</p>
@@ -56,22 +78,6 @@
               <div class="mock-row"><span class="mock-box"></span>Eggs<span class="meta">Maya is on it</span></div>
               <div class="mock-row"><span class="mock-box"></span>Coffee beans<span class="meta">Added by you</span></div>
               <div class="mock-row"><span class="mock-box"></span>Toilet paper<span class="meta">Added by Maya</span></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="ob-slide" data-step="3" hidden>
-          <p class="ob-kicker">Stay organized</p>
-          <h1 class="ob-title" tabindex="-1">Sorted by aisle</h1>
-          <p class="ob-sub">Group items into sections like Produce or Pantry. Search, reorder and re-add past items in a tap.</p>
-          <div class="ob-visual" aria-hidden="true">
-            <div class="mock-search">Search this list</div>
-            <div class="mock">
-              <div class="mock-sec">Produce <span class="cat-count">(6)</span><span class="chev"></span></div>
-              <div class="mock-sec">Dairy <span class="cat-count">(3)</span><span class="chev"></span></div>
-              <div class="mock-sec">Pantry staples <span class="cat-count">(13)</span><span class="chev"></span></div>
-              <div class="mock-sec">Cleaning <span class="cat-count">(2)</span><span class="chev"></span></div>
-              <div class="mock-sec">Everything else <span class="cat-count">(4)</span><span class="chev"></span></div>
             </div>
           </div>
         </article>
@@ -123,6 +129,7 @@
       <footer class="ob-foot">
         <button class="btn btn-primary btn-cta" type="button" id="ob-next">Next</button>
         <button class="link" type="button" id="ob-signin">I already have an account</button>
+        {% if dev_demo %}<button class="btn btn-dev" type="button" data-dev-demo>Dev: open the demo household</button>{% endif %}
       </footer>
     </section>
 
@@ -166,6 +173,7 @@
         <p class="fineprint">
           Your data is encrypted on this device. If you forget your password, it cannot be recovered.
         </p>
+        {% if dev_demo %}<button class="btn btn-dev" type="button" data-dev-demo>Dev: open the demo household</button>{% endif %}
       </div>
     </section>
 
@@ -200,6 +208,7 @@
         <p class="switch">
           <button class="link" type="button" id="unlock-signout">Sign in as someone else</button>
         </p>
+        {% if dev_demo %}<button class="btn btn-dev" type="button" data-dev-demo>Dev: open the demo household</button>{% endif %}
       </div>
     </section>
 
@@ -221,8 +230,20 @@
         <span class="avatars" id="avatar-stack"></span>
       </header>
 
-      <!-- Lists tab -->
-      <div class="pane" id="pane-lists">
+      <!-- Shelves tab: the home screen (F-112) -->
+      <div class="pane" id="pane-shelves">
+        <h2 class="screen-title">Shelves</h2>
+        <div id="shelf-hero"></div>
+        <div id="shelves" class="shelves"></div>
+        <form id="form-new-shelf" class="shelf-new">
+          <input id="new-shelf-name" type="text" autocomplete="off" placeholder="New shelf, e.g. Spice rack"
+                 aria-label="New shelf name">
+          <button class="btn btn-compact btn-outline" type="submit">Add shelf</button>
+        </form>
+      </div>
+
+      <!-- Lists tab: the shopping list -->
+      <div class="pane" id="pane-lists" hidden>
         <h2 class="screen-title">Lists</h2>
         <nav id="list-tabs" class="tabs" aria-label="Lists"></nav>
         <div class="list-tools">
@@ -323,7 +344,11 @@
       </form>
 
       <nav class="tabbar" aria-label="Main">
-        <button class="tab tab-on" type="button" data-pane="lists">
+        <button class="tab tab-on" type="button" data-pane="shelves">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11h18M3 20h18"/><rect x="5" y="4" width="4" height="7" rx="1"/><rect x="11" y="6" width="4" height="5" rx="1"/><rect x="6" y="14" width="6" height="6" rx="1"/><rect x="14" y="15" width="4" height="5" rx="1"/></svg>
+          Shelves
+        </button>
+        <button class="tab" type="button" data-pane="lists">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="3.5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
           Lists
         </button>

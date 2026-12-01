@@ -4,7 +4,7 @@ How Hearth works. For *what* we're building see [`PLAN.md`](./PLAN.md); for the 
 rationale see [`SECURITY.md`](./SECURITY.md); for the reasoning behind specific choices see
 [`DECISIONS.md`](./DECISIONS.md).
 
-- **Last updated:** 2026-06-12 (v0.6.0: automations table + content-free scheduler)
+- **Last updated:** 2026-12-01 (virtual shelves ride on lists/items; see §4)
 
 ---
 
@@ -186,6 +186,13 @@ a member reference kept *inside* the ciphertext, ADR-016) · `nonce` · `created
 ### `items`
 `id` · `list_id` · `position` (int) · `encrypted_payload` (name/qty/notes/checked) ·
 `nonce` · `created_at` · `updated_at` · `deleted_at`
+
+**Virtual shelves (F-112)** need no new tables. A shelf is a `lists` row whose decrypted
+meta has `kind: "shelf"`; a shelf item carries `stock` (`plenty`/`low`/`out`) in its
+encrypted payload. When an item goes low or out, the client adds a shopping-list item whose
+payload holds `from_shelf` (the shelf item's id) and `category` (the shelf's name); ticking
+that item off restocks the shelf. All of this is inside ciphertext, so the server cannot
+tell a shelf from a shopping list or see stock levels.
 
 ### `money` · `chores` · `reference`
 `id` · `household_id` · `encrypted_payload` · `nonce` · `created_at` · `updated_at` ·

@@ -3,7 +3,7 @@
 How to work on Nook and keep it healthy. Small project, a few people. The rules are light
 but worth following so the docs stay trustworthy and `main` stays deployable.
 
-- **Last updated:** 2026-06-12
+- **Last updated:** 2026-12-01
 
 ---
 
@@ -26,6 +26,11 @@ python run_dev.py
 #   cert. The SQLite schema is created automatically on first run (under ./appdata/).
 #   For production, Passenger serves the app via passenger_wsgi.py (see ARCHITECTURE.md §6).
 ```
+
+For quick demos, `run_dev.py` turns on a **Dev: open the demo household** button (F-113) on
+the welcome, sign-in and unlock screens. It signs in to `demo@nook.test` through the normal
+encrypted flows, creating and seeding the account with stocked shelves on first use. It
+never renders in production. To start over, stop the server and delete `./appdata/`.
 
 The browser service worker caches the app shell, so after editing `static/` files do a hard
 reload (or clear caches in DevTools → Application) to pick up changes during development.

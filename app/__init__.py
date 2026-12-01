@@ -56,7 +56,10 @@ def create_app(config: type[Config] = Config, overrides: dict | None = None) -> 
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        # The demo button is a dev convenience: it needs the flag AND a non-production app,
+        # so a stray env var on the live host can never expose it (PLAN.md F-113).
+        dev_demo = not app.config.get("IS_PRODUCTION") and bool(app.config.get("DEV_DEMO_BUTTON"))
+        return render_template("index.html", dev_demo=dev_demo)
 
     @app.get("/service-worker.js")
     def service_worker():

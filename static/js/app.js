@@ -4,6 +4,7 @@
 
 import * as crypto from "./crypto.js";
 import * as features from "./features.js";
+import * as shelves from "./shelves.js";
 import * as store from "./store.js";
 import { api, request } from "./sync.js";
 import * as webauthn from "./webauthn.js";
@@ -23,7 +24,7 @@ const state = {
   automations: new Map(), // id -> { id, payload, interval_seconds, next_run, last_run, enabled }
   currentListId: null,
   currentItemId: null,
-  currentPane: "lists",
+  currentPane: "shelves", // home screen is the virtual shelves (F-112)
   moneySeg: "expenses",
   roster: null, // cached household roster for assignment + author names
   authMode: "login", // 'login' | 'register'
@@ -250,6 +251,74 @@ function finishOnboarding(mode) {
   $("email").focus();
 }
 
+/* ---------- dev demo household (F-113) ----------
+   The button only exists when the server rendered it (dev mode + DEV_DEMO_BUTTON, never in
+   production). It signs in through the normal encrypted login/register flows with a fixed
+   demo account, so nothing about key handling is bypassed. */
+const DEMO_ACCOUNT = { email: "demo@nook.test", password: "nook-demo-household" };
+const DEMO_LABEL = "Dev: open the demo household";
+
+async function openDemo() {
+  const buttons = [...document.querySelectorAll("[data-dev-demo]")];
+  for (const b of buttons) {
+    b.disabled = true;
+    b.textContent = "Opening the demo…";
+  }
+  const { email, password } = DEMO_ACCOUNT;
+  try {
+    try {
+      const challenge = await api.loginChallenge(email);
+      const authKey = crypto.deriveAuthKey(password, challenge.kdf_salt);
+      state.bundle = await api.login(email, authKey);
+      crypto.unlock(state.bundle, password);
+    } catch (err) {
+      // 401 is what an account that does not exist yet looks like (decoy salt): create it.
+      if (err.status !== 401) throw err;
+      crypto.lock();
+      state.bundle = await api.register(crypto.createAccount(email, password, null));
+    }
+    state.email = email;
+    try {
+      localStorage.setItem(ONBOARDING_KEY, "1");
+    } catch {
+      /* storage unavailable: harmless */
+    }
+    state.currentPane = "shelves";
+    await enterApp();
+    if (![...state.lists.values()].some(shelves.isShelf)) await seedDemo();
+    showPane("shelves");
+  } catch (err) {
+    crypto.lock();
+    toast("Could not open the demo. " + messageFor(err, "login"));
+  } finally {
+    for (const b of buttons) {
+      b.disabled = false;
+      b.textContent = DEMO_LABEL;
+    }
+  }
+}
+
+/* Sample household content for demos: stocked shelves (some low or out, which puts them
+   on the shopping list automatically) plus a couple of one-off shopping items. */
+async function seedDemo() {
+  const plan = [
+    ["Pantry", [["Olive oil", "plenty"], ["Basmati rice", "low"], ["Pasta", "plenty"], ["Coffee beans", "out"], ["Peanut butter", "plenty"]]],
+    ["Fridge", [["Oat milk", "low"], ["Eggs", "plenty"], ["Greek yogurt", "plenty"], ["Butter", "out"], ["Cheddar", "plenty"]]],
+    ["Freezer", [["Frozen peas", "plenty"], ["Dumplings", "low"]]],
+    ["Bathroom", [["Toilet paper", "low"], ["Toothpaste", "plenty"], ["Shampoo", "plenty"]]],
+    ["Cleaning", [["Dish soap", "plenty"], ["Paper towels", "out"], ["Laundry pods", "plenty"]]],
+  ];
+  toast("Setting up the demo household…");
+  for (const [shelfName, items] of plan) {
+    const shelfId = await shelves.createShelf(shelfName);
+    if (!shelfId) return;
+    for (const [name, stock] of items) await shelves.addToShelf(shelfId, name, stock);
+  }
+  for (const name of ["Birthday candles", "AA batteries"])
+    await addItem(name, { listId: state.currentListId, quiet: true });
+  render();
+}
+
 function wireOnboarding() {
   $("ob-next").addEventListener("click", () => {
     if (state.onboardingStep < ONBOARDING_STEPS) setOnboardingStep(state.onboardingStep + 1);
@@ -261,6 +330,7 @@ function wireOnboarding() {
   $("ob-skip").addEventListener("click", () => finishOnboarding("register"));
   $("ob-signin").addEventListener("click", () => finishOnboarding("login"));
   $("btn-tour").addEventListener("click", () => showOnboarding(true));
+  for (const b of document.querySelectorAll("[data-dev-demo]")) b.addEventListener("click", openDemo);
 
   // Swipe between steps, as on a phone onboarding.
   let startX = null;
@@ -531,7 +601,7 @@ async function enterApp() {
     return;
   }
   showView("app");
-  showPane(state.currentPane || "lists");
+  showPane(state.currentPane || "shelves");
   renderHouseholdHeader();
   await loadData();
 }
@@ -540,7 +610,7 @@ async function enterApp() {
 
 function showPane(name) {
   state.currentPane = name;
-  for (const pane of ["lists", "money", "chores", "more"])
+  for (const pane of ["shelves", "lists", "money", "chores", "more"])
     $("pane-" + pane).hidden = pane !== name;
   for (const tab of document.querySelectorAll(".tabbar .tab"))
     tab.classList.toggle("tab-on", tab.dataset.pane === name);
@@ -804,9 +874,18 @@ function ingest(lists, items) {
   }
 }
 
+/* Shopping lists are every list that is not a shelf (F-112: a shelf is a list whose
+   encrypted meta says kind "shelf"; the server cannot tell them apart). */
+function shoppingLists() {
+  return [...state.lists.values()]
+    .filter((l) => !shelves.isShelf(l))
+    .sort((a, b) => a.position - b.position);
+}
+
 function pickCurrentList() {
-  if (!state.currentListId || !state.lists.has(state.currentListId)) {
-    const first = [...state.lists.values()].sort((a, b) => a.position - b.position)[0];
+  const current = state.lists.get(state.currentListId);
+  if (!current || shelves.isShelf(current)) {
+    const first = shoppingLists()[0];
     state.currentListId = first ? first.id : null;
   }
 }
@@ -877,13 +956,15 @@ async function loadData() {
 
 /* ---------- mutations (optimistic with rollback) ---------- */
 
-async function createList(name) {
+/* Create a list. Shelves pass extraMeta {kind: "shelf"}; that lives inside the encrypted
+   meta, and a shelf never becomes the current shopping list (F-112). Returns the id. */
+async function createList(name, extraMeta = {}) {
   const id = globalThis.crypto.randomUUID();
-  const meta = { name };
+  const meta = { name, ...extraMeta };
   const enc = crypto.encryptContent(meta);
   const position = state.lists.size + 1;
   state.lists.set(id, { id, position, meta, updated_at: null });
-  state.currentListId = id;
+  if (!shelves.isShelf({ meta })) state.currentListId = id;
   render();
   const body = { id, encrypted_meta: enc.ciphertext, nonce: enc.nonce };
   try {
@@ -899,24 +980,29 @@ async function createList(name) {
       toast("Saved on this device. It syncs when you're back online.");
     }
     render();
+    return id;
   } catch {
     state.lists.delete(id);
     render();
     toast("Could not create the list.");
+    return null;
   }
 }
 
-async function addItem(name) {
-  if (!state.currentListId) return;
+/* Add an item to the current list, or to opts.listId with extra encrypted fields
+   (shelves use this for stock levels and shopping-list links, F-112). Returns the id. */
+async function addItem(name, opts = {}) {
+  const listId = opts.listId || state.currentListId;
+  if (!listId) return null;
   const id = globalThis.crypto.randomUUID();
-  const payload = { name, qty: 1, notes: "", checked: false };
+  const payload = { name, qty: 1, notes: "", checked: false, ...(opts.extra || {}) };
   const enc = crypto.encryptContent(payload);
-  const position = nextItemPosition();
-  state.items.set(id, { id, list_id: state.currentListId, position, payload, updated_at: null });
-  render();
+  const position = nextItemPosition(listId);
+  state.items.set(id, { id, list_id: listId, position, payload, updated_at: null });
+  if (!opts.quiet) render();
   const body = {
     id,
-    list_id: state.currentListId,
+    list_id: listId,
     encrypted_payload: enc.ciphertext,
     nonce: enc.nonce,
   };
@@ -929,7 +1015,7 @@ async function addItem(name) {
       await store.cacheRows("items", [
         {
           id,
-          list_id: state.currentListId,
+          list_id: listId,
           position,
           encrypted_payload: enc.ciphertext,
           nonce: enc.nonce,
@@ -938,11 +1024,13 @@ async function addItem(name) {
       ]);
       toast("Saved on this device. It syncs when you're back online.");
     }
-    render();
+    if (!opts.quiet) render();
+    return id;
   } catch {
     state.items.delete(id);
     render();
     toast("Could not add the item.");
+    return null;
   }
 }
 
@@ -961,7 +1049,10 @@ async function toggleItem(item) {
     item.payload = { ...next, checked: !next.checked };
     render();
     toast("Could not save that change.");
+    return;
   }
+  // Bought something a shelf asked for: put it back on the shelf (F-112).
+  if (next.checked && next.from_shelf) await shelves.restockFrom(item);
 }
 
 async function deleteItem(item) {
@@ -1044,9 +1135,9 @@ function initSortable(grouped = false) {
   });
 }
 
-function nextItemPosition() {
+function nextItemPosition(listId = state.currentListId) {
   const positions = [...state.items.values()]
-    .filter((i) => i.list_id === state.currentListId)
+    .filter((i) => i.list_id === listId)
     .map((i) => i.position || 0);
   return (positions.length ? Math.max(...positions) : 0) + 1;
 }
@@ -1054,7 +1145,9 @@ function nextItemPosition() {
 /* ---------- rendering ---------- */
 
 function render() {
-  if (state.currentPane === "lists" || !state.currentPane) {
+  if (state.currentPane === "shelves" || !state.currentPane) {
+    shelves.render();
+  } else if (state.currentPane === "lists") {
     renderTabs();
     renderItems();
   } else if (state.currentPane === "money") {
@@ -1067,8 +1160,7 @@ function render() {
 function renderTabs() {
   const tabs = $("list-tabs");
   tabs.replaceChildren();
-  const lists = [...state.lists.values()].sort((a, b) => a.position - b.position);
-  for (const list of lists) {
+  for (const list of shoppingLists()) {
     const active = list.id === state.currentListId;
     const btn = el("button", {
       class: "tab" + (active ? " tab-active" : ""),
@@ -1578,6 +1670,20 @@ function wireEvents() {
     render,
   });
   features.initAutomations();
+  shelves.init({
+    state,
+    $,
+    el,
+    toast,
+    announce,
+    render,
+    sendOrQueue,
+    addItem,
+    deleteItem,
+    createList,
+    shoppingLists,
+    showPane,
+  });
   $("btn-household").addEventListener("click", openHousehold);
   $("household-back").addEventListener("click", () => showView("app"));
   $("form-invite").addEventListener("submit", handleInviteSubmit);

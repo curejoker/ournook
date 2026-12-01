@@ -31,6 +31,8 @@ app = create_app(
         "WEBAUTHN_ORIGIN": os.environ.get("WEBAUTHN_ORIGIN", f"http://localhost:{_PORT}"),
         # Return magic links in the response so they are testable without SMTP (dev only).
         "MAGIC_LINK_DEV_RETURN": True,
+        # One-tap demo household on the sign-in screens (dev only; never in production).
+        "DEV_DEMO_BUTTON": True,
     }
 )
 
