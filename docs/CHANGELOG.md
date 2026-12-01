@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Item comments put the author and date on their own line instead of running into the
   comment text.
 - Automations keep their name at full width; Run now, Pause and Delete sit on a row below.
+- Chores: the Done button no longer stretches across the row and squeezes the chore name
+  into a single letter's width (the same fix applies to Record payment). Your-turn cards
+  read "Weekly" instead of "Every weekly".
 - The iOS install hint no longer covers the sign-in buttons; it sits at the bottom of the
   screen until you are in the app.
 - Toasts float above the quick-add bar instead of covering it.

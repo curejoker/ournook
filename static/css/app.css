@@ -788,7 +788,10 @@ body:has(#ios-hint:not([hidden])) #view-auth { padding-bottom: 8rem; }
 .toast { bottom: calc(10rem + env(safe-area-inset-bottom)); }
 .stack-spaced { margin-top: var(--space-4); }
 .option-spaced { margin-bottom: var(--space-3); }
-.btn-outline { background: var(--glass-bg); border: 1px solid var(--glass-border); width: 100%; font-weight: 600; }
+.btn-outline { background: var(--glass-bg); border: 1px solid var(--glass-border); font-weight: 600; }
+/* Stacked actions fill the width (the .stack column stretches them); compact buttons in
+   rows, like a chore's Done or Record payment, keep their natural size. */
+.btn-outline.btn-compact { width: auto; flex: none; }
 
 /* Links are cobalt (BRAND_GUIDELINES §5): persimmon text on chalk is only 2.84:1, below
    AA; cobalt is 5.53:1. */

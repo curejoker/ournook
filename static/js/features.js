@@ -616,7 +616,7 @@ export function renderChores() {
       ctx.el("div", {
         class: "hero-sub",
         text: mine
-          ? "Every " + cadenceLabel(mine.payload.cadence_days)
+          ? capitalize(cadenceLabel(mine.payload.cadence_days))
           : chores.length
             ? "You're covered this round."
             : "Add the first chore below.",
@@ -683,6 +683,10 @@ export function renderChores() {
       ])
     );
   }
+}
+
+function capitalize(text) {
+  return text ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
 function cadenceLabel(days) {
